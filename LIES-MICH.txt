@@ -8,7 +8,7 @@ Inhalt des Ordners
   relativitaet.html        Schwerkraft, Beschleunigung, Bewegung, GPS
   gravitationswellen.html  Verschmelzung mit Chirp, Stauchen und Dehnen, LIGO
   css/raumzeit.css         gemeinsame Gestaltung
-  icons/                   App-Icon in mehreren Größen
+  icon-*.png, apple-touch-icon.png, favicon-32.png   App-Icon in mehreren Größen
   manifest.webmanifest     Angaben für „Zum Home-Bildschirm“
 
 Starten
