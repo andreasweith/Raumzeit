@@ -1,0 +1,28 @@
+RAUMZEIT – Web-App für den Unterricht
+=====================================
+
+Inhalt des Ordners
+  index.html               Startseite mit den vier Bereichen
+  schwarzes-loch.html      Gekrümmte Raumzeit: Raumgitter, Horizont, Licht, Laser
+  dunkle-materie.html      Galaxie mit und ohne dunkle Materie
+  relativitaet.html        Schwerkraft, Beschleunigung, Bewegung, GPS
+  gravitationswellen.html  Verschmelzung mit Chirp, Stauchen und Dehnen, LIGO
+  css/raumzeit.css         gemeinsame Gestaltung
+  icons/                   App-Icon in mehreren Größen
+  manifest.webmanifest     Angaben für „Zum Home-Bildschirm“
+
+Starten
+  Einfach index.html im Browser öffnen. Alles läuft ohne Server und ohne Internet;
+  nur die Schrift „Figtree“ wird aus dem Netz geladen (sonst wird eine Systemschrift genommen).
+
+Ins Netz stellen (z. B. GitHub Pages)
+  Den ganzen Ordner „Raumzeit“ unverändert hochladen, die Dateien nicht einzeln verschieben.
+  Die Adresse endet dann auf …/Raumzeit/ oder …/Raumzeit/index.html.
+
+Als App aufs iPad
+  Die Adresse in Safari öffnen → Teilen → „Zum Home-Bildschirm“.
+  Name „Raumzeit“ und Icon werden automatisch übernommen.
+
+Direkt-Sprünge (zum Verlinken)
+  relativitaet.html#grav  #acc  #mov  #gps
+  gravitationswellen.html#merge  #ring  #ligo

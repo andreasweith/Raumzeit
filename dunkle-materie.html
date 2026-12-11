@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Raumzeit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#04060c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Raumzeit · Dunkle Materie</title>
+<link rel="stylesheet" href="css/raumzeit.css">
+</head>
+<body>
+<div id="dm">
+  <canvas id="dmc"></canvas>
+  <a class="back" href="index.html" aria-label="Zurück zur Übersicht">‹</a>
+  <div id="dmhud">
+    <h1>Dunkle Materie</h1>
+    <div id="dmstate">Ohne dunkle Materie</div>
+    <div class="s" id="dmtime">Zeit: 0 Mio. Jahre</div>
+  </div>
+  <div id="dmpanel">
+    <button id="dmtog" aria-expanded="true"><span>Steuerung</span><span id="dmtogi">▾</span></button>
+    <div class="body">
+      <div class="row"><button class="big" id="dmBtn">Dunkle Materie hinzufügen</button></div>
+      <div class="row"><button id="dmExp" style="width:100%" disabled>Gedankenexperiment: Halo weg, Tempo bleibt</button></div>
+      <div class="row">
+        <div class="lab"><span>Dichteprofil der dunklen Materie</span></div>
+        <div class="seg" id="dmprof"><button data-p="core" class="on">mit Kern</button><button data-p="nfw">mit Spitze (NFW)</button></div>
+      </div>
+      <div class="row">
+        <div class="lab"><span>Zeitraffer</span><b id="dmspv">15 Mio. Jahre/s</b></div>
+        <input type="range" id="dmsp" min="2" max="60" step="1" value="15">
+      </div>
+      <div class="row">
+        <div class="lab"><span>Blick</span></div>
+        <div class="seg" id="dmview"><button data-v="90">von oben</button><button data-v="35" class="on">schräg</button><button data-v="4">von der Seite</button></div>
+      </div>
+      <div class="row grid3">
+        <button id="dmCloud" class="on">Wolke</button>
+        <button id="dmTrail" class="on">Spuren</button>
+        <button id="dmReset">Neu</button>
+      </div>
+      <table id="dmtab"><thead><tr><th></th><th>Abstand</th><th>Tempo</th><th>Umlauf</th></tr></thead><tbody></tbody></table>
+      <div class="row grid3"><button id="dmZin" aria-label="Hineinzoomen">＋</button><button id="dmZout" aria-label="Herauszoomen">－</button><button id="dmInfoB">Physik</button></div>
+      <div class="row"><button id="dmZoomOut" style="width:100%">Halo ganz zeigen</button></div>
+      <small>Ein Finger waagerecht: drehen · senkrecht: kippen · zwei Finger / Mausrad: zoomen</small>
+    </div>
+  </div>
+  <div id="dmchart"><div class="seg" id="dmct" style="margin-bottom:6px"><button data-c="v" class="on">Tempo</button><button data-c="rho">Dichte</button></div><canvas id="dmcc"></canvas>
+    <div class="leg" id="legRho" style="display:none"><span><i style="background:#7fb0ff"></i>sichtbare Materie</span><span><i style="background:#ffa94d"></i>dunkle Materie</span><span><i style="background:#8d96a6"></i>anderes Profil</span></div>
+    <div class="leg" id="legV"><span><i style="background:#7fb0ff"></i>nur sichtbare Materie</span><span><i style="background:#ffa94d"></i>mit dunkler Materie</span><span><i style="background:#8d96a6"></i>Halo allein</span></div>
+  </div>
+  <div id="dminfo"><div class="card">
+    <h2>Warum dunkle Materie?</h2>
+    <p><b>Die Beobachtung:</b> Sterne und Gas kreisen um das Zentrum ihrer Galaxie. Ihr Tempo kann man über den Doppler-Effekt messen. Vera Rubin und andere fanden in den 1970er-Jahren: Auch weit außen, wo kaum noch Sterne leuchten, bleibt das Tempo fast gleich hoch, etwa 200 km/s. Man spricht von einer flachen Rotationskurve.</p>
+    <p><b>Die Erwartung:</b> Steckt fast die ganze Masse im hellen Zentrum, sollten die äußeren Sterne langsamer werden, so wie die äußeren Planeten um die Sonne (v ∝ 1/√r). Das zeigt die blaue Kurve.</p>
+    <p><b>Die Erklärung:</b> Eine unsichtbare Masse umgibt und durchdringt die Galaxie, der Halo aus dunkler Materie. Weil er weit über die Scheibe hinausreicht, wächst die eingeschlossene Masse nach außen weiter mit, und das Tempo bleibt hoch. In der Milchstraße ist etwa fünf- bis zehnmal so viel dunkle wie sichtbare Materie.</p>
+    <p><b>Gedankenexperiment:</b> Hätten die Sterne ihr gemessenes Tempo, aber es gäbe nur die sichtbare Masse, dann reichte die Anziehung nicht aus. Die äußeren Sterne würden davonfliegen und die Galaxie auseinanderfallen.</p>
+    <p><b>Das Modell:</b> sichtbare Masse aus Zentralverdickung (1,2·10¹⁰ Sonnenmassen) und Scheibe (5,5·10¹⁰, Skalenlänge 3 kpc), Halo als isotherme Kugel (Kernradius 4 kpc, Grenzgeschwindigkeit 190 km/s). Die Massen werden vereinfacht kugelsymmetrisch gerechnet. 1 kpc ≈ 3260 Lichtjahre.</p>
+    <p><b>Dichteprofil:</b> „Mit Kern“ ist eine isotherme Kugel, ρ ∝ 1/(r<sub>c</sub>² + r²): innen etwa gleich dicht, außen ∝ 1/r². „Mit Spitze“ ist das NFW-Profil aus Computersimulationen, ρ ∝ 1/[x(1+x)²] mit x = r/12 kpc: zur Mitte hin unbegrenzt dichter, außen ∝ 1/r³. Welches stimmt, ist offen (Cusp-Core-Problem). Die Rotationskurven unterscheiden sich nur wenig. Das Diagramm „Dichte“ zeigt beide Profile. In der Nähe der Sonne (8 kpc) liegt die Dichte bei etwa 0,01 Sonnenmassen pro Kubikparsec, also ungefähr einem Proton in drei Kubikzentimetern. Innen überwiegt die sichtbare Materie, außen die dunkle.</p>
+    <p><b>Die grauen Punkte und der Nebel</b> sind nur eine Veranschaulichung: Dunkle Materie leuchtet nicht. Die Punktdichte folgt dem gewählten Profil. Die Helligkeit des Nebels zeigt, wie viel dunkle Materie auf der Sichtlinie liegt. Die Punkte kreisen langsam auf schräg liegenden Bahnen in alle Richtungen, nicht in einer Scheibe. Woraus dunkle Materie besteht, ist bis heute ungeklärt. Es gibt auch alternative Erklärungen wie MOND, die die Schwerkraft selbst abändern.</p>
+    <button id="dminfoC" style="margin-top:8px">Schließen</button>
+  </div></div>
+</div>
+<script>
+{
+'use strict';
+const $=id=>document.getElementById(id);
+window.SEC="dm";
+// ===================== Dunkle Materie: Galaxie-Simulation =====================
+const cv=$('dmc'),ctx=cv.getContext('2d'),cc=$('dmcc'),cx2=cc.getContext('2d');
+const G=4.30091e-6,KMS=0.0010227;               // kpc (km/s)²/Msun ; km/s -> kpc/Mio. Jahre
+const Mbul=1.2e10,ab=0.6,Md=5.5e10,Rd=3.0,V0=190,RC=4.0,RH=60;
+const Mb=r=>Mbul*r*r/((r+ab)*(r+ab))+Md*(1-(1+r/Rd)*Math.exp(-r/Rd));
+const vb2=r=>r>0?G*Mb(r)/r:0;
+const RS=12,ANFW=122600;                        // NFW: Skalenradius, 4πGρs·rs² so gewählt, dass bei 20 kpc gleiches Tempo
+const mN=x=>Math.log(1+x)-x/(1+x);
+const vh2=r=>r<=0?0:(D.prof==='nfw'?ANFW*mN(r/RS)/(r/RS):V0*V0*(1-(RC/r)*Math.atan(r/RC)));
+// Dichten in Sonnenmassen pro pc³
+const rhoH=(r,prof)=>{if(prof==='nfw'){const x=Math.max(r,0.02)/RS;return ANFW/(4*Math.PI*G*RS*RS)/(x*(1+x)*(1+x))/1e9;}return V0*V0/(4*Math.PI*G)/(RC*RC+r*r)/1e9;};
+const rhoB=r=>{const h=Math.max(r*1e-3,1e-4);return (Mb(r+h)-Mb(Math.max(r-h,0)))/(2*h)/(4*Math.PI*r*r)/1e9;};
+// Säulendichte für den Nebel (Projektion des kugelförmigen Halos)
+const fogC={};
+function fogProfile(prof){if(fogC[prof])return fogC[prof];const out=[];
+  for(let k=0;k<=30;k++){const R=RH*Math.pow(k/30,2)+0.15;let sum=0;const Zm=Math.sqrt(Math.max(RH*RH-R*R,0)),n=160;
+    for(let i=0;i<n;i++){const u0=i/n,u1=(i+1)/n,z0=Zm*u0*u0,z1=Zm*u1*u1,z=(z0+z1)/2;sum+=rhoH(Math.hypot(R,z),prof)*(z1-z0);}
+    out.push([Math.min(1,(R-0.15)/RH),sum]);}
+  const m=out[0][1];out.forEach(o=>o[1]/=m);return fogC[prof]=out;}
+const vc=(r,f)=>Math.sqrt(vb2(r)+f*vh2(r));
+const D={prof:'core',chart:'v',f:0,ft:0,exp:false,speed:15,cloud:true,trail:true,az:0.6,el:35*Math.PI/180,elT:35*Math.PI/180,scale:1,scaleT:1,t:0};
+const rnd=()=>Math.random();
+function gauss(){return Math.sqrt(-2*Math.log(rnd()+1e-12))*Math.cos(6.2832*rnd());}
+// Sterne
+const NS=14000,NB=2600,N=NS+NB;
+const sr=new Float32Array(N),sp=new Float32Array(N),sz=new Float32Array(N),scol=new Uint8Array(N);
+const sx=new Float32Array(N),sy=new Float32Array(N),svx=new Float32Array(N),svy=new Float32Array(N);
+function initStars(){
+  for(let i=0;i<NS;i++){
+    let r=-Rd*Math.log(rnd()*rnd()+1e-9);if(r>17)r=17*rnd();r=Math.max(r,0.4);
+    let phi;
+    if(rnd()<0.62){const arm=rnd()<0.5?0:Math.PI;phi=arm+Math.log(r)/Math.tan(0.28)+gauss()*0.33;scol[i]=rnd()<0.12?2:(rnd()<0.04?3:1);}
+    else{phi=rnd()*6.2832;scol[i]=1;}
+    sr[i]=r;sp[i]=phi;sz[i]=gauss()*0.25*Math.min(1,0.5+r/10);
+  }
+  for(let i=NS;i<N;i++){const u=Math.sqrt(rnd()*0.92);let r=ab*u/(1-u);r=Math.max(0.05,Math.min(r,3.5));
+    const ct=2*rnd()-1,st=Math.sqrt(1-ct*ct),ph=rnd()*6.2832;
+    const rp=r*st;sr[i]=Math.max(rp,0.05);sp[i]=ph;sz[i]=r*ct*0.7;scol[i]=0;}
+}
+// ausgewählte Sterne
+const SEL=[[1,'#ffd166'],[2.5,'#ffb38a'],[4,'#ff8fa3'],[6,'#f7a1c4'],[8,'#d9a6ff'],[10,'#a5b4ff'],[13,'#7bdff2'],[16,'#7af0c1'],[20,'#b8f28b'],[25,'#f2e88b']]
+  .map(([r,c],i)=>({n:'ABCDEFGHIJ'[i],r,c}));
+function initSel(){SEL.forEach((s,i)=>{if(s.r0===undefined)s.r0=s.r;s.r=s.r0;s.phi=-0.9+i*2.39996;s.x=s.r*Math.cos(s.phi);s.y=s.r*Math.sin(s.phi);s.v=vc(s.r,D.f);s.vx=0;s.vy=0;s.tr=[];});}
+// dunkle Materie: Punkte auf schräg liegenden Kreisbahnen, Dichte ρ ∝ 1/(rc²+r²)
+const NDM=9000,dmG=new Uint8Array(NDM),dmR=new Float32Array(NDM),dmT=new Float32Array(NDM),dmU=new Float32Array(NDM*3),dmW=new Float32Array(NDM*3),dmO=new Float32Array(NDM);
+function initDM(){
+  const Mh=D.prof==='nfw'?(r=>mN(r/RS)):(r=>r-RC*Math.atan(r/RC)),Mtot=Mh(RH);
+  for(let i=0;i<NDM;i++){
+    const q=rnd()*Mtot;let lo=0,hi=RH;for(let k=0;k<40;k++){const m=(lo+hi)/2;if(Mh(m)<q)lo=m;else hi=m;}
+    const r=(lo+hi)/2;dmR[i]=r;dmT[i]=rnd()*6.2832;dmG[i]=r<5?0:r<15?1:2;
+    let ax=gauss(),ay=gauss(),az=gauss();const l=Math.hypot(ax,ay,az);ax/=l;ay/=l;az/=l;
+    let ux=-ay,uy=ax,uz=0;let lu=Math.hypot(ux,uy);if(lu<1e-3){ux=1;uy=0;uz=0;lu=1;}ux/=lu;uy/=lu;
+    const wx=ay*uz-az*uy,wy=az*ux-ax*uz,wz=ax*uy-ay*ux;
+    dmU.set([ux,uy,uz],i*3);dmW.set([wx,wy,wz],i*3);
+    dmO[i]=Math.sqrt(vb2(r)+vh2(r))/r*KMS*(rnd()<0.5?1:-1);
+  }
+}
+function reset(){D.t=0;D.exp=false;initStars();initSel();$('dmExp').textContent='Gedankenexperiment: Halo weg, Tempo bleibt';updButtons();}
+initStars();initSel();initDM();
+
+// Bedienung
+function updButtons(){
+  const on=D.ft>0.5;
+  $('dmBtn').textContent=on?'Dunkle Materie entfernen':'Dunkle Materie hinzufügen';$('dmBtn').classList.toggle('on',on);
+  $('dmExp').disabled=!on&&!D.exp;
+  $('dmBtn').disabled=D.exp;
+}
+$('dmBtn').onclick=()=>{if(D.exp)return;D.ft=D.ft>0.5?0:1;updButtons();};
+$('dmExp').onclick=()=>{
+  if(D.exp){reset();D.ft=1;D.f=1;updButtons();return;}
+  // in kartesische Bewegung umschalten: jeder Stern behält sein momentanes Tempo
+  for(let i=0;i<N;i++){const r=sr[i],p=sp[i],v=vc(r,D.f);sx[i]=r*Math.cos(p);sy[i]=r*Math.sin(p);svx[i]=-v*Math.sin(p);svy[i]=v*Math.cos(p);}
+  SEL.forEach(s=>{s.vx=-s.v*Math.sin(s.phi);s.vy=s.v*Math.cos(s.phi);});
+  D.exp=true;D.ft=0;$('dmExp').textContent='Zurück: Galaxie neu starten';updButtons();
+};
+$('dmReset').onclick=()=>{reset();D.f=D.ft;};
+$('dmprof').addEventListener('click',e=>{const k=e.target.dataset.p;if(!k)return;D.prof=k;for(const b of $('dmprof').children)b.classList.toggle('on',b.dataset.p===k);initDM();});
+$('dmct').addEventListener('click',e=>{const k=e.target.dataset.c;if(!k)return;D.chart=k;for(const b of $('dmct').children)b.classList.toggle('on',b.dataset.c===k);
+  $('legRho').style.display=k==='rho'?'':'none';$('legV').style.display=k==='rho'?'none':'';});
+$('dmsp').addEventListener('input',e=>{D.speed=+e.target.value;$('dmspv').textContent=D.speed+' Mio. Jahre/s';});
+$('dmview').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;D.elT=v*Math.PI/180;for(const b of $('dmview').children)b.classList.toggle('on',b.dataset.v===v);});
+$('dmCloud').onclick=()=>{D.cloud=!D.cloud;$('dmCloud').classList.toggle('on',D.cloud);};
+$('dmTrail').onclick=()=>{D.trail=!D.trail;$('dmTrail').classList.toggle('on',D.trail);SEL.forEach(s=>s.tr=[]);};
+$('dmZoomOut').onclick=()=>{D.scaleT=D.scaleT>0.6?0.36:1;$('dmZoomOut').textContent=D.scaleT<1?'Galaxie nah zeigen':'Halo ganz zeigen';};
+$('dmZin').onclick=()=>{D.scaleT=Math.min(8,D.scaleT*1.4);};$('dmZout').onclick=()=>{D.scaleT=Math.max(0.15,D.scaleT/1.4);};
+$('dmInfoB').onclick=()=>{$('dminfo').style.display='flex';};$('dminfoC').onclick=()=>{$('dminfo').style.display='none';};
+$('dminfo').addEventListener('click',e=>{if(e.target.id==='dminfo')$('dminfo').style.display='none';});
+$('dmtog').onclick=()=>{const c=$('dmpanel').classList.toggle('closed');$('dmtogi').textContent=c?'▸':'▾';};
+if(innerWidth<640)$('dmtog').click();
+$('dmtab').tBodies[0].innerHTML=SEL.map(s=>`<tr><td><span class="dot" style="background:${s.c}"></span>${s.n}</td><td></td><td></td><td></td></tr>`).join('');
+// Drehen / Zoomen
+const ptr=new Map();let pinch=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});pinch=0;});
+cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptr.size===1){D.az+=dx*0.006;D.elT=Math.max(0.02,Math.min(Math.PI/2,D.elT+dy*0.006));D.el=D.elT;for(const b of $('dmview').children)b.classList.remove('on');}
+  else if(ptr.size===2){const [a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch){D.scaleT=Math.max(0.15,Math.min(8,D.scaleT*d/pinch));D.scale=D.scaleT;}pinch=d;}});
+const up=e=>{ptr.delete(e.pointerId);pinch=0;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();D.scaleT=Math.max(0.15,Math.min(8,D.scaleT*Math.exp(-e.deltaY*0.0012)));D.scale=D.scaleT;},{passive:false});
+
+function resize(){const dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);
+  cc.width=Math.round(cc.clientWidth*dpr)||600;cc.height=Math.round(cc.clientHeight*dpr)||300;}
+addEventListener('resize',resize);resize();
+
+const fmt=(v,d=0)=>v.toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
+let tPrev=performance.now(),tabT=0;
+function frame(t){
+  requestAnimationFrame(frame);
+  const dts=Math.min(0.05,(t-tPrev)/1000);tPrev=t;
+  if(window.SEC!=='dm')return;
+  const dtM=dts*D.speed;                              // Mio. Jahre
+  D.t+=dtM;
+  D.f+=(D.ft-D.f)*Math.min(1,dts*1.6);if(Math.abs(D.ft-D.f)<1e-3)D.f=D.ft;
+  D.el+=(D.elT-D.el)*Math.min(1,dts*3);D.scale+=(D.scaleT-D.scale)*Math.min(1,dts*3);
+  // Bewegung
+  if(!D.exp){
+    for(let i=0;i<N;i++){const r=sr[i];sp[i]+=vc(r,D.f)/r*KMS*dtM;}
+    SEL.forEach(s=>{s.v=vc(s.r,D.f);s.phi+=s.v/s.r*KMS*dtM;s.x=s.r*Math.cos(s.phi);s.y=s.r*Math.sin(s.phi);});
+  }else{
+    const sub=Math.max(1,Math.ceil(dtM/0.5)),h=dtM/sub;
+    const step=(x,y,vx,vy)=>{const r=Math.hypot(x,y)+0.05,a=-G*Mb(r)/(r*r*r);return [a*x,a*y];};
+    for(let k=0;k<sub;k++){
+      for(let i=0;i<N;i++){const [ax,ay]=step(sx[i],sy[i]);svx[i]+=ax*h*KMS;svy[i]+=ay*h*KMS;sx[i]+=svx[i]*KMS*h;sy[i]+=svy[i]*KMS*h;}
+      SEL.forEach(s=>{const [ax,ay]=step(s.x,s.y);s.vx+=ax*h*KMS;s.vy+=ay*h*KMS;s.x+=s.vx*KMS*h;s.y+=s.vy*KMS*h;});
+    }
+    SEL.forEach(s=>{s.v=Math.hypot(s.vx,s.vy);s.r=Math.hypot(s.x,s.y);s.phi=Math.atan2(s.y,s.x);});
+  }
+  // Projektion
+  const W=cv.width,H=cv.height,dpr=W/innerWidth;
+  const base=Math.min(W,H)/2/29*D.scale,cxs=W/2-(innerWidth>900?100*dpr:0),cys=H/2;
+  const ca=Math.cos(D.az),sa=Math.sin(D.az),ce=Math.sin(D.el),se=Math.cos(D.el),Dc=160;
+  const P=(x,y,z,o)=>{const x1=x*ca-y*sa,y1=x*sa+y*ca;o[0]=cxs+x1*base;o[1]=cys-(y1*ce+z*se)*base;return o;};
+  ctx.globalCompositeOperation='source-over';ctx.fillStyle='#03050b';ctx.fillRect(0,0,W,H);
+  const o=[0,0,0];
+  // dunkle Materie
+  const fa=D.f*(D.cloud?1:0);
+  for(let i=0;i<NDM;i++)dmT[i]+=dmO[i]*dtM;
+  if(fa>0.01){
+    // Nebel: Helligkeit ∝ Säulendichte des Halos (wie viel dunkle Materie auf der Sichtlinie liegt)
+    P(0,0,0,o);const gr=ctx.createRadialGradient(o[0],o[1],0,o[0],o[1],RH*base);
+    for(const [t,v] of fogProfile(D.prof))gr.addColorStop(t,`rgba(150,160,180,${(0.7*fa*Math.pow(v,0.6)).toFixed(4)})`);
+    gr.addColorStop(1,'rgba(150,160,180,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+    const al=[0.75,0.5,0.32],sz=[1.9,1.6,1.4];
+    for(let g=0;g<3;g++){ctx.fillStyle=`rgba(170,178,192,${al[g]*fa})`;const s=sz[g]*dpr;
+      for(let i=0;i<NDM;i++){if(dmG[i]!==g)continue;const r=dmR[i],c=Math.cos(dmT[i])*r,sn=Math.sin(dmT[i])*r,j=i*3;
+        P(c*dmU[j]+sn*dmW[j],c*dmU[j+1]+sn*dmW[j+1],c*dmU[j+2]+sn*dmW[j+2],o);
+        if(o[0]>-5&&o[0]<W+5&&o[1]>-5&&o[1]<H+5)ctx.fillRect(o[0],o[1],s,s);}}}
+  // Sterne
+  ctx.globalCompositeOperation='lighter';
+  const cols=['rgba(255,214,160,0.55)','rgba(200,215,255,0.5)','rgba(140,180,255,0.75)','rgba(255,130,170,0.8)'];
+  const ss=Math.max(1,1.3*dpr*Math.min(1.6,Math.sqrt(D.scale)));
+  for(let c=0;c<4;c++){ctx.fillStyle=cols[c];
+    for(let i=0;i<N;i++){if(scol[i]!==c)continue;
+      let x,y;if(D.exp){x=sx[i];y=sy[i];}else{x=sr[i]*Math.cos(sp[i]);y=sr[i]*Math.sin(sp[i]);}
+      P(x,y,sz[i],o);if(o[0]>-2&&o[0]<W+2&&o[1]>-2&&o[1]<H+2)ctx.fillRect(o[0],o[1],ss,ss);}}
+  // Zentrumsglühen
+  P(0,0,0,o);const g=ctx.createRadialGradient(o[0],o[1],0,o[0],o[1],2.2*base);g.addColorStop(0,'rgba(255,225,170,0.45)');g.addColorStop(1,'rgba(255,225,170,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(o[0],o[1],2.2*base,0,6.2832);ctx.fill();
+  // ausgewählte Sterne + Spuren
+  ctx.globalCompositeOperation='source-over';
+  ctx.font=`600 ${14*dpr}px Figtree,system-ui,sans-serif`;
+  SEL.forEach(s=>{
+    if(D.trail){s.tr.push(s.x,s.y);if(s.tr.length>900)s.tr.splice(0,2);
+      ctx.strokeStyle=s.c;ctx.lineWidth=1.6*dpr;ctx.globalAlpha=0.65;ctx.beginPath();
+      for(let k=0;k<s.tr.length;k+=2){P(s.tr[k],s.tr[k+1],0,o);k?ctx.lineTo(o[0],o[1]):ctx.moveTo(o[0],o[1]);}ctx.stroke();ctx.globalAlpha=1;}
+    P(s.x,s.y,0,o);
+    ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(o[0],o[1],5.5*dpr,0,6.2832);ctx.fill();
+    ctx.fillStyle=s.c;ctx.fillText(s.n,o[0]+8*dpr,o[1]-7*dpr);
+  });
+  // Text
+  $('dmtime').textContent=`Zeit: ${fmt(D.t)} Mio. Jahre · Maßstab: 1 kpc ≈ 3 260 Lichtjahre`;
+  $('dmstate').textContent=D.exp?'Gedankenexperiment: Die Sterne behalten das gemessene Tempo, aber es gibt nur die sichtbare Masse. Die äußeren Sterne fliegen davon.'
+    :D.f>0.98?'Mit dunkler Materie: Auch die äußeren Sterne kreisen mit fast 200 km/s, so wie es beobachtet wird.'
+    :D.f<0.02?'Ohne dunkle Materie: Die äußeren Sterne werden immer langsamer, wie die äußeren Planeten um die Sonne.'
+    :'Der Halo aus dunkler Materie wächst …';
+  if(t-tabT>250){tabT=t;const rows=$('dmtab').tBodies[0].rows;
+    SEL.forEach((s,i)=>{const r=Math.hypot(s.x,s.y),c=rows[i].cells;c[1].textContent=fmt(r,1)+' kpc';c[2].textContent=fmt(s.v)+' km/s';
+      c[3].textContent=D.exp?'–':fmt(2*Math.PI*r/(s.v*KMS))+' Mio. J.';});}
+  drawChart();
+}
+function drawRho(W,H,dpr){
+  const L=54*dpr,B=24*dpr,T=8*dpr,R=8*dpr,xm=30,y0=-4,y1=2;
+  const X=r=>L+(W-L-R)*r/xm,Y=lv=>H-B-(H-B-T)*(lv-y0)/(y1-y0);
+  cx2.clearRect(0,0,W,H);cx2.font=`${12*dpr}px Figtree,system-ui,sans-serif`;cx2.fillStyle='#8a97ad';cx2.strokeStyle='rgba(140,170,220,.18)';cx2.lineWidth=1;
+  const lab=['0,0001','0,001','0,01','0,1','1','10','100'];
+  for(let e=y0;e<=y1;e++){cx2.beginPath();cx2.moveTo(L,Y(e));cx2.lineTo(W-R,Y(e));cx2.stroke();cx2.textAlign='right';cx2.fillText(lab[e-y0],L-5*dpr,Y(e)+4*dpr);}
+  cx2.textAlign='center';for(let r=0;r<=30;r+=10)cx2.fillText(r+(r===30?' kpc':''),X(r)-(r===30?10*dpr:0),H-6*dpr);
+  cx2.save();cx2.translate(9*dpr,(H-B)/2);cx2.rotate(-Math.PI/2);cx2.fillText('M☉ pro pc³',0,0);cx2.restore();
+  const curve=(fn,col,w,dash)=>{cx2.strokeStyle=col;cx2.lineWidth=w*dpr;cx2.setLineDash(dash.map(d=>d*dpr));cx2.beginPath();let st=false;
+    for(let i=1;i<=150;i++){const r=i/150*xm,lv=Math.log10(Math.max(fn(r),1e-9));const y=Y(Math.max(y0,Math.min(y1,lv)));st?cx2.lineTo(X(r),y):(cx2.moveTo(X(r),y),st=true);}cx2.stroke();cx2.setLineDash([]);};
+  const other=D.prof==='nfw'?'core':'nfw';
+  curve(r=>rhoH(r,other),'#8d96a6',1.2,[3,3]);
+  curve(rhoB,'#7fb0ff',2,[]);
+  curve(r=>rhoH(r,D.prof),'#ffa94d',2.6,[]);
+}
+function drawChart(){
+  const W=cc.width,H=cc.height,dpr=W/(cc.clientWidth||300);if(!cc.clientWidth)return;
+  if(D.chart==='rho')return drawRho(W,H,dpr);
+  const L=34*dpr,B=24*dpr,T=8*dpr,R=8*dpr,xm=30,ym=300;
+  const X=r=>L+(W-L-R)*r/xm,Y=v=>H-B-(H-B-T)*v/ym;
+  cx2.clearRect(0,0,W,H);
+  cx2.font=`${12*dpr}px Figtree,system-ui,sans-serif`;cx2.fillStyle='#8a97ad';cx2.strokeStyle='rgba(140,170,220,.18)';cx2.lineWidth=1;
+  for(let v=0;v<=300;v+=100){cx2.beginPath();cx2.moveTo(L,Y(v));cx2.lineTo(W-R,Y(v));cx2.stroke();cx2.textAlign='right';cx2.fillText(v,L-5*dpr,Y(v)+4*dpr);}
+  cx2.textAlign='center';for(let r=0;r<=30;r+=10)cx2.fillText(r+(r===30?' kpc':''),X(r)-(r===30?10*dpr:0),H-6*dpr);
+  cx2.save();cx2.translate(11*dpr,(H-B)/2);cx2.rotate(-Math.PI/2);cx2.fillText('km/s',0,0);cx2.restore();
+  const curve=(fn,col,w,dash)=>{cx2.strokeStyle=col;cx2.lineWidth=w*dpr;cx2.setLineDash(dash.map(d=>d*dpr));cx2.beginPath();
+    for(let i=1;i<=120;i++){const r=i/120*xm,v=fn(r);i===1?cx2.moveTo(X(r),Y(v)):cx2.lineTo(X(r),Y(v));}cx2.stroke();cx2.setLineDash([]);};
+  curve(r=>Math.sqrt(vh2(r)),'#8d96a6',1.2,[3,3]);
+  curve(r=>Math.sqrt(vb2(r)),'#7fb0ff',D.f<0.5&&!D.exp?2.6:1.4,[]);
+  curve(r=>vc(r,1),'#ffa94d',D.f>=0.5?2.6:1.4,[]);
+  SEL.forEach(s=>{const r=Math.hypot(s.x,s.y);if(r>xm)return;cx2.fillStyle=s.c;cx2.beginPath();cx2.arc(X(r),Y(Math.min(s.v,ym)),4.5*dpr,0,6.2832);cx2.fill();});
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

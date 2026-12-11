@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Raumzeit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#04060c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Raumzeit · Gekrümmte Raumzeit</title>
+<link rel="stylesheet" href="css/raumzeit.css">
+</head>
+<body>
+<div id="rz">
+<canvas id="c"></canvas>
+<div id="hud">
+  <h1>Raumgitter am Schwarzen Loch</h1>
+  <div id="zoomv">Vergrößerung ×1</div>
+  <div class="s" id="stats">–</div>
+  <div id="probe"></div>
+</div>
+<div id="panel">
+  <button id="tog" aria-expanded="true"><span>Steuerung</span><span id="togi">▾</span></button>
+  <div class="body">
+    <div class="row grid2">
+      <button id="edge">Zum Horizont</button>
+      <button id="drop">Sonde fallen lassen</button>
+    </div>
+    <div class="row">
+      <div class="lab"><span>Laser in Zeitlupe</span></div>
+      <div class="seg" id="laser"><button data-l="weit">weit</button><button data-l="nah">nah</button><button data-l="kreis">Kreis</button><button data-l="fall">fällt</button><button data-l="buendel">Bündel</button></div>
+    </div>
+    <div class="row">
+      <div class="lab"><span>Masse (Schwarzschild-Radius rₛ)</span><b id="rsv">1,50</b></div>
+      <input type="range" id="rs" min="0" max="2.5" step="0.05" value="1.5">
+    </div>
+    <div class="row">
+      <div class="lab"><span>Krümmung der Linien</span><b id="cvv">0,50</b></div>
+      <input type="range" id="cv" min="0" max="2" step="0.05" value="0.5">
+    </div>
+    <div class="row">
+      <div class="lab"><span>Detail</span><b id="dtv">3</b></div>
+      <input type="range" id="dt" min="1" max="5" step="1" value="3">
+    </div>
+    <div class="row">
+      <div class="lab"><span>Abfall nach außen: 1 − (rₛ/r)ⁿ</span></div>
+      <div class="seg" id="fall" data-dim><button data-n="1" class="on">1/r</button><button data-n="2">1/r²</button><button data-n="3">1/r³ Gezeiten</button></div>
+    </div>
+    <div class="row">
+      <div class="lab"><span>Raumelemente</span></div>
+      <div class="seg" id="elem"><button data-e="cube" class="on">Würfel</button><button data-e="rad">Radial</button><button data-e="light">Licht</button></div>
+    </div>
+    <div class="row">
+      <div class="lab"><span>Ansicht</span></div>
+      <div class="seg" id="mode">
+        <button data-m="full">Ganz</button><button data-m="cut" class="on">Aufgeschnitten</button><button data-m="plane">Ebene</button>
+      </div>
+    </div>
+    <div class="row grid3">
+      <button id="zin" aria-label="Hineinzoomen">＋</button>
+      <button id="zout" aria-label="Herauszoomen">－</button>
+      <button id="reset">Start</button>
+    </div>
+    <div class="row grid3">
+      <button id="auto" class="on">Drehen</button>
+      <button id="clr">Sonden ✕</button>
+      <button id="ibtn">Physik</button>
+    </div>
+    <small>Ein Finger: drehen · zwei Finger: zoomen und verschieben (zum Fingermittelpunkt) · Mausrad zoomt zum Mauszeiger</small>
+  </div>
+</div>
+<div id="inside"><p>Innerhalb des Ereignishorizonts.<br>Für den Beobachter draußen gibt es hier keinen zugänglichen Raum.</p></div>
+<div id="info"><div class="card">
+  <h2>Was das Bild zeigt</h2>
+  <p><b>Gitter:</b> Ohne Masse sind alle Würfel gleich groß. Mit Masse dürfen sie höchstens so groß sein wie der Faktor 1 − rₛ/r (oder 1 − rₛ²/r²). Weit draußen ist er 1, am Horizont geht er asymptotisch gegen null. Ist ein Würfel zu groß, teilt er sich in acht kleinere. Es wird immer nur der Übergang zur nächsten Generation eingeblendet.</p>
+  <p><b>Unendlich:</b> Die Unterteilung hat keine feste Grenze. Sie richtet sich danach, wie nah du heranzoomst. Je näher du dem Horizont kommst, desto kleinere Würfel erscheinen, und das Bild sieht in jedem Maßstab ähnlich aus. Kein Würfel erreicht den Horizont. „Zum Horizont“ fliegt an den Rand und zoomt dann ohne Ende auf einen Punkt des Horizonts. Ein zweiter Tipp hält an. Erst bei etwa 10⁸-facher Vergrößerung endet die Rechengenauigkeit des Geräts.</p>
+  <p><b>Lichtgitter:</b> Hier ist das Gitter aus dem Licht selbst gebaut. Ein paralleles Lichtbündel fällt von links ein. Die eine Linienschar sind die Lichtstrahlen, die andere die Wellenfronten (Orte gleicher Lichtlaufzeit für den fernen Beobachter). Gezeichnet wird in isotropen Koordinaten: Dort wirkt die Masse auf das Licht wie ein Glas mit der Brechzahl n = (1 + rₛ/4ρ)³ / (1 − rₛ/4ρ), und Strahlen stehen auch im Bild senkrecht auf den Wellenfronten. Jeder Strahl tritt also senkrecht in eine Zelle ein und senkrecht wieder aus. Zum Horizont hin wird n unendlich, das Licht für den fernen Beobachter unendlich langsam: Die Wellenfronten stauen sich, die Zellen werden immer kleiner. Werden Zellen zu länglich, kommt in der Mitte ein neuer Strahl oder eine neue Wellenfront dazu, und keine Linie endet. In diesen Koordinaten liegt der Horizont bei ρ = rₛ/4 und ist daher kleiner gezeichnet als in den anderen Ansichten. Die Photonensphäre (r = 1,5 rₛ) liegt bei ρ ≈ 0,93 rₛ. Hinter dem Loch kreuzen sich die Strahlen (Brennlinie). Dort hört ein sauberes Gitter auf, deshalb endet es an dieser Stelle. Genau das ist der Linseneffekt, den die Laser weiter verfolgen. Ein solches Gitter gibt es nur für eine Einfallsrichtung, und nur in einer Ebene.</p>
+  <p><b>Laser:</b> „weit“, „nah“, „Kreis“ (knapp über dem kritischen Abstand, das Licht umrundet das Loch auf der Photonensphäre), „fällt“ (wird verschluckt) und „Bündel“. Der Lichtpunkt läuft in Zeitlupe und bewegt sich so schnell, wie der ferne Beobachter das Licht sieht. Am Horizont kommt er nie an. In den anderen Ansichten wird der Strahl auf deren Radius umgerechnet.</p>
+  <p><b>Radiale Raumelemente:</b> Hier wird nur in radialer Richtung gestaucht, wie in der Schwarzschild-Geometrie: Der Umfang jeder Kugelschale bleibt 2πr. Die Schalen haben gleiche Abstände in der Zählkoordinate σ = ∫ dr / (1 − (rₛ/r)ⁿ). Bei n = 1 ist das die Schildkröten-Koordinate, also die Lichtlaufzeit: Bis zum Horizont liegen unendlich viele Schalen, die beim Zoomen immer dichter werden. Die äußerste Schale ist die Oberfläche des Würfelgitters mit 12 × 12 Feldern pro Seite. Nach innen runden sich die Schalen zur Kugel, und die Felderzahl halbiert sich, damit die Elemente ohne Masse etwa würfelförmig bleiben. Mit Masse werden sie am Horizont zu immer flacheren Platten.</p>
+  <p><b>Krümmung:</b> Jeder Punkt wird zur Masse hin gezogen. Die Verschiebung ist c·rₛ·(rₛ/r)ⁿ⁻¹. Bei starker Krümmung (ab etwa 1,5) ziehen sich auch die Außenkanten des Gitterwürfels nach innen. Die Linien neigen sich zum Loch hin.</p>
+  <p><b>1/r, 1/r² oder 1/r³?</b> In der Schwarzschild-Metrik steht 1 − rₛ/r (Zeitdehnung, Rotverschiebung). 1/r² ist der Abfall der Feldstärke, die Gezeitenkrümmung fällt mit 1/r³. Je höher die Potenz, desto enger bleibt die Verzerrung um das Loch und desto flacher ist der Raum weiter draußen. Die Sonde rechnet immer mit der Schwarzschild-Formel. Für den Beobachter draußen wird sie langsamer, röter und dunkler und erreicht den Horizont nie.</p>
+  <p><b>Vereinfachungen:</b> In der echten Geometrie ist der Raum vor allem radial gedehnt; der Umfang einer Kugelschale bleibt 2πr. Die Verkleinerung in alle drei Richtungen ist eine anschauliche Vereinfachung. Unendlich wird streng genommen die Lichtlaufzeit, nicht der räumliche Abstand. Das Innere ist für den Außenbeobachter unzugänglich, aber nicht im strengen Sinn „nichts“.</p>
+  <button id="iclose" style="margin-top:8px">Schließen</button>
+</div></div>
+
+</div>
+<a class="back" href="index.html" aria-label="Zurück zur Übersicht">‹</a>
+<script>window.SEC="rz";</script>
+<script id="geo">
+'use strict';
+const S={rs:1.5,c:0.5,n:1,detail:3,mode:'cut',elem:'cube',auto:true,inf:false};
+const PXS=[0,96,72,54,40,28];
+const L=6,CAP=50000,FOV=0.9,MAXLV=48,MIND=1e-7,SEGPX=60;
+const cam={T:[0,0,0],yaw:0.78,pitch:0.42,dist:17,onS:false};
+
+// ---------- Geometrie ----------
+function Rout(s){const {rs,c,n}=S;return s-c*rs*Math.pow(rs/s,n-1);}
+function invR(r){const {rs,c,n}=S;let s=r+c*rs;for(let i=0;i<60;i++){const f=Rout(s)-r,d=1+(n-1)*c*Math.pow(rs/s,n);const ds=f/d;s-=ds;if(Math.abs(ds)<=1e-15*s)break;}return s;}
+function sH(){const {rs,c}=S;if(rs<=0)return 0;if(c<=0)return rs;return invR(rs);}
+function Rw(s,sh){const {rs,c}=S;if(rs<=0||c<=0)return s;if(s<sh)return rs*s/sh;return Rout(s);}
+function phi(r){const {rs,n}=S;if(rs<=0)return 1;if(r<=rs)return 0;return 1-Math.pow(rs/r,n);}
+function HR(){return S.elem==='light'?S.rs/4:S.rs;}
+// Isotrope Koordinaten: Licht verhält sich wie in einem Medium mit Brechzahl n(ρ); Horizont bei ρ = rₛ/4
+function nIso(rho,a){if(a<=0)return 1;const u=a/rho;return (1+u)*(1+u)*(1+u)/(1-u);}
+function rhoToR(rho,a){return rho*(1+a/rho)*(1+a/rho);}
+function rToRho(r,rs){const q=(Math.sqrt(r)+Math.sqrt(Math.max(0,r-rs)))/2;return q*q;}
+function traceRay(a,b,x0,Tmax){
+  const X=[x0],Z=[b],TT=[0];let x=x0,z=b,T=0,cap=false;
+  let px=nIso(Math.hypot(x,z),a),pz=0;const Rend=Math.abs(x0)+0.6;
+  const f=(x,z,px,pz)=>{if(a<=0)return [px,pz,0,0];const rho=Math.hypot(x,z),u=a/rho,n=(1+u)*(1+u)*(1+u)/(1-u),g=-(a/(rho*rho))*(3/(1+u)+1/(1-u)),n2=n*n;
+    return [px/n2,pz/n2,g*x/rho,g*z/rho];};
+  for(let i=0;i<300000;i++){
+    const rho=Math.hypot(x,z);
+    if(a>0&&rho-a<1e-12*a){cap=true;break;}
+    if(i>0&&rho>Rend&&x*px+z*pz>0)break;
+    if(T>Tmax)break;
+    const h=a>0?Math.min(0.04,0.03*(rho-a)):0.04,dT=h*nIso(rho,a);
+    const k1=f(x,z,px,pz),k2=f(x+k1[0]*dT/2,z+k1[1]*dT/2,px+k1[2]*dT/2,pz+k1[3]*dT/2),
+          k3=f(x+k2[0]*dT/2,z+k2[1]*dT/2,px+k2[2]*dT/2,pz+k2[3]*dT/2),k4=f(x+k3[0]*dT,z+k3[1]*dT,px+k3[2]*dT,pz+k3[3]*dT);
+    x+=dT/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);z+=dT/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);
+    px+=dT/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2]);pz+=dT/6*(k1[3]+2*k2[3]+2*k3[3]+k4[3]);
+    const nn=nIso(Math.hypot(x,z),a),pl=Math.hypot(px,pz);px*=nn/pl;pz*=nn/pl;
+    T+=dT;X.push(x);Z.push(z);TT.push(T);
+  }
+  return {X:Float64Array.from(X),Z:Float64Array.from(Z),T:Float64Array.from(TT),Tend:T,cap};
+}
+function rayAt(r,T){if(T>r.Tend||T<0)return null;const A=r.T;let lo=0,hi=A.length-1;
+  while(hi-lo>1){const m=(lo+hi)>>1;if(A[m]<=T)lo=m;else hi=m;}
+  const d=A[hi]-A[lo],w=d>0?(T-A[lo])/d:0;return [r.X[lo]+(r.X[hi]-r.X[lo])*w,r.Z[lo]+(r.Z[hi]-r.Z[lo])*w];}
+const RC={a:-1,m:new Map()};
+function getRay(a,b){if(RC.a!==a||RC.m.size>4000){RC.a=a;RC.m=new Map();}let r=RC.m.get(b);if(!r){r=traceRay(a,b,-7,250);RC.m.set(b,r);}return r;}
+function sstep(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);}
+function keepCell(mode,x0,y0,z0,h){if(mode==='cut')return !(x0>=0&&z0>=0);if(mode==='plane')return y0>=-1&&y0+h===0;return true;}
+
+// ---------- Matrizen (double) ----------
+function persp(fy,a,n,f){const t=1/Math.tan(fy/2),nf=1/(n-f);return [t/a,0,0,0,0,t,0,0,0,0,(f+n)*nf,-1,0,0,2*f*n*nf,0];}
+function lookAt(e,c){let zx=e[0]-c[0],zy=e[1]-c[1],zz=e[2]-c[2];let l=Math.hypot(zx,zy,zz);zx/=l;zy/=l;zz/=l;
+  let xx=zz,xy=0,xz=-zx;l=Math.hypot(xx,xz)||1;xx/=l;xz/=l;
+  const yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;
+  return [xx,yx,zx,0,xy,yy,zy,0,xz,yz,zz,0,-(xx*e[0]+xy*e[1]+xz*e[2]),-(yx*e[0]+yy*e[1]+yz*e[2]),-(zx*e[0]+zy*e[1]+zz*e[2]),1];}
+function mul(a,b){const o=new Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s;}return o;}
+function back(yaw,pitch){const cp=Math.cos(pitch);return [cp*Math.sin(yaw),Math.sin(pitch),cp*Math.cos(yaw)];}
+function basis(){const b=back(cam.yaw,cam.pitch);const F=[-b[0],-b[1],-b[2]];let R=[-F[2],0,F[0]];const l=Math.hypot(R[0],R[2])||1;R=[R[0]/l,0,R[2]/l];
+  const U=[R[1]*F[2]-R[2]*F[1],R[2]*F[0]-R[0]*F[2],R[0]*F[1]-R[1]*F[0]];return {F,R,U,b};}
+function eyeOf(T,yaw,pitch,dist){const b=back(yaw,pitch);return [T[0]+dist*b[0],T[1]+dist*b[1],T[2]+dist*b[2]];}
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+// k = |Auge|² − rₛ², numerisch stabil
+function kOf(T,yaw,pitch,dist,onS){const b=back(yaw,pitch);const D=[dist*b[0],dist*b[1],dist*b[2]];const hr=HR();const tk=onS?0:dot(T,T)-hr*hr;return tk+2*dot(T,D)+dot(D,D);}
+
+// ---------- Gitteraufbau (blickabhängig) ----------
+var BUF=new Float32Array(1<<21),nB=0;
+function grow(){const nb=new Float32Array(BUF.length*2);nb.set(BUF);BUF=nb;}
+function build(minPx,W,H){
+  const rs=S.rs,sh=sH(),mode=S.mode;
+  const T=cam.T.slice(),E=eyeOf(T,cam.yaw,cam.pitch,cam.dist),O=T;
+  const near=cam.dist*0.002,far=cam.dist*4;
+  const M=mul(persp(Math.min(FOV*1.45,2.6),W/H,near,far),lookAt(E,T));
+  const P=[];const row=r=>[M[r],M[4+r],M[8+r],M[12+r]];const r0=row(0),r1=row(1),r2=row(2),r3=row(3);
+  for(const [a,s] of [[r0,1],[r0,-1],[r1,1],[r1,-1],[r2,1],[r2,-1]]){const p=[r3[0]+s*a[0],r3[1]+s*a[1],r3[2]+s*a[2],r3[3]+s*a[3]];const l=Math.hypot(p[0],p[1],p[2]);P.push([p[0]/l,p[1]/l,p[2]/l,p[3]/l]);}
+  const inFr=(x,y,z,r)=>{for(const p of P)if(p[0]*x+p[1]*y+p[2]*z+p[3]<-r)return false;return true;};
+  const focal=(H/2)/Math.tan(FOV/2);
+  nB=0;let cells=0,over=false,minH=Infinity;
+  let wx=0,wy=0,wz=0;
+  const warp=(x,y,z)=>{const s=Math.hypot(x,y,z);const k=s>0?Rw(s,sh)/s:1;wx=x*k;wy=y*k;wz=z*k;return s;};
+  const cool=[0.45,0.7,1.0],hot=[1.0,0.62,0.25],LIGHT=S.elem==='light',aL=rs/4;
+  function push(X,Y,Z,fade,hh){
+    if(nB+8>BUF.length)grow();
+    const r=Math.hypot(X,Y,Z),t=LIGHT?1-1/nIso(Math.max(r,aL*(1+1e-15)),aL):1-phi(r);
+    BUF[nB++]=X-O[0];BUF[nB++]=Y-O[1];BUF[nB++]=Z-O[2];
+    BUF[nB++]=cool[0]*(1-t)+hot[0]*t;BUF[nB++]=cool[1]*(1-t)+hot[1]*t;BUF[nB++]=cool[2]*(1-t)+hot[2]*t;
+    BUF[nB++]=fade*(0.42+0.3*t);BUF[nB++]=rs>0?(hh===undefined?r-(LIGHT?aL:rs):hh):1;
+  }
+  function seg(ax,ay,az,bx,by,bz,depth,fade){
+    if(rs>0&&Math.hypot(ax,ay,az)<sh&&Math.hypot(bx,by,bz)<sh)return;
+    warp(ax,ay,az);const Ax=wx,Ay=wy,Az=wz;
+    warp(bx,by,bz);const Bx=wx,By=wy,Bz=wz;
+    const mx=(Ax+Bx)/2,my=(Ay+By)/2,mz=(Az+Bz)/2,len=Math.hypot(Bx-Ax,By-Ay,Bz-Az),rad=len*0.6;
+    if(!inFr(mx,my,mz,rad))return;
+    const dc=Math.max(Math.hypot(mx-E[0],my-E[1],mz-E[2])-rad,near);
+    if(len*focal/dc>SEGPX&&depth<50){const cx=(ax+bx)/2,cy=(ay+by)/2,cz=(az+bz)/2;seg(ax,ay,az,cx,cy,cz,depth+1,fade);seg(cx,cy,cz,bx,by,bz,depth+1,fade);return;}
+    push(Ax,Ay,Az,fade);push(Bx,By,Bz,fade);
+  }
+  const OL=(()=>{const r=Math.hypot(O[0],O[1],O[2]);if(r===0||rs<=0||S.c<=0)return O;
+    const sl=r<rs?r*sh/rs:invR(r);return [O[0]*sl/r,O[1]*sl/r,O[2]*sl/r];})();
+  const seen=[],seenS=new Set();
+  function fresh(x,y,z,dir,lv){const sc=Math.pow(2,lv);const ix=Math.round((x-OL[0])*sc),iy=Math.round((y-OL[1])*sc),iz=Math.round((z-OL[2])*sc);
+    if(Math.abs(ix)<65536&&Math.abs(iy)<65536&&Math.abs(iz)<65536){const st=seen[lv]||(seen[lv]=new Set());
+      const k=(((ix+65536)*131072+(iy+65536))*131072+(iz+65536))*4+dir;if(st.has(k))return false;st.add(k);return true;}
+    const k=lv+','+ix+','+iy+','+iz+','+dir;if(seenS.has(k))return false;seenS.add(k);return true;}
+  function emit(x0,y0,z0,h,fade,lv){
+    if(mode==='plane'){const y1=y0+h;for(let a=0;a<2;a++){
+      if(fresh(x0,y1,z0+a*h,0,lv))seg(x0,y1,z0+a*h,x0+h,y1,z0+a*h,0,fade);
+      if(fresh(x0+a*h,y1,z0,2,lv))seg(x0+a*h,y1,z0,x0+a*h,y1,z0+h,0,fade);}return;}
+    for(let a=0;a<2;a++)for(let b=0;b<2;b++){
+      if(fresh(x0,y0+a*h,z0+b*h,0,lv))seg(x0,y0+a*h,z0+b*h,x0+h,y0+a*h,z0+b*h,0,fade);
+      if(fresh(x0+a*h,y0,z0+b*h,1,lv))seg(x0+a*h,y0,z0+b*h,x0+a*h,y0+h,z0+b*h,0,fade);
+      if(fresh(x0+a*h,y0+b*h,z0,2,lv))seg(x0+a*h,y0+b*h,z0,x0+a*h,y0+b*h,z0+h,0,fade);
+    }
+  }
+  function rec(x0,y0,z0,h,lv,fade){
+    if(over||!keepCell(mode,x0,y0,z0,h))return;
+    const x1=x0+h,y1=y0+h,z1=z0+h;
+    const dx=x0>0?x0:(x1<0?-x1:0),dy=y0>0?y0:(y1<0?-y1:0),dz=z0>0?z0:(z1<0?-z1:0);
+    const dmin=Math.hypot(dx,dy,dz);
+    const dmax=Math.hypot(Math.max(Math.abs(x0),Math.abs(x1)),Math.max(Math.abs(y0),Math.abs(y1)),Math.max(Math.abs(z0),Math.abs(z1)));
+    if(rs>0&&dmax<=sh)return;
+    const cs=warp(x0+h/2,y0+h/2,z0+h/2);const Cx=wx,Cy=wy,Cz=wz,rad=h*1.5;
+    if(!inFr(Cx,Cy,Cz,rad))return;
+    const dc=Math.max(Math.hypot(Cx-E[0],Cy-E[1],Cz-E[2])-rad,near);
+    const p=h*focal/dc;
+    if(p<0.35)return;
+    const visible=true; // auch angeschnittene Würfel: der Horizont schneidet die Linien exakt ab
+    let bl=0;
+    if(rs>0&&lv<MAXLV){
+      const q=h/Math.max(phi(Rw(dmin,sh)),1e-300);
+      bl=sstep(1,1.35,q)*sstep(minPx,1.35*minPx,p)*(1-sstep(2*cam.dist,3*cam.dist,dc));
+    }
+    if(visible&&bl<0.99){if(++cells>CAP){over=true;return;}emit(x0,y0,z0,h,fade,lv);if(h<minH)minH=h;}
+    if(bl>0.01){const g=h/2,cf=fade*bl;for(let i=0;i<2;i++)for(let j=0;j<2;j++)for(let k=0;k<2;k++)rec(x0+i*g,y0+j*g,z0+k*g,g,lv+1,cf);}
+  }
+  if(S.elem==='rad')return radial();
+  if(LIGHT)return lightGrid();
+  for(let i=-L;i<L;i++)for(let j=-L;j<L;j++)for(let k=-L;k<L;k++)rec(i,j,k,1,0,1);
+  return {over,cells,O,minH};
+
+  // ---------- Lichtgitter: Strahlen + Wellenfronten eines von links einfallenden Lichtbündels ----------
+  function lightGrid(){
+    const a=aL,B0=-6,NB=24,DB=0.5,DT=0.5,BMAX=B0+NB*DB;
+    const pt=(b,T)=>rayAt(getRay(a,b),T);
+    const hgt=(x,z)=>a>0?Math.hypot(x,z)-a:1;
+    function rayEdge(b,T0,T1,fade){
+      const r=getRay(a,b),A=r.T;let lo=0,hi=A.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(A[m]<=T0)lo=m;else hi=m;}
+      let p=rayAt(r,T0);if(!p)return;
+      for(let i=lo+1;i<A.length&&A[i]<T1;i++){const q=[r.X[i],r.Z[i]];push(p[0],0,p[1],fade,hgt(p[0],p[1]));push(q[0],0,q[1],fade,hgt(q[0],q[1]));p=q;}
+      const q=rayAt(r,T1);if(!q)return;push(p[0],0,p[1],fade,hgt(p[0],p[1]));push(q[0],0,q[1],fade,hgt(q[0],q[1]));
+    }
+    function line(p,q,fade){push(p[0],0,p[1],fade,hgt(p[0],p[1]));push(q[0],0,q[1],fade,hgt(q[0],q[1]));}
+    // Rückgabe: 0 gezeichnet/verworfen, 1 = zu klein
+    function cell(b0,b1,T0,T1,depth,f,fb0,fT0,right,top){
+      if(over)return 0;
+      const A=pt(b0,T0),B=pt(b1,T0),C=pt(b0,T1),D=pt(b1,T1);
+      if(!A||!B||!C||!D)return 0;
+      if(depth===0){const sg=(b0+b1)>0?1:-1; // hinter dem Loch: Strahl kreuzt die Achse -> Brennlinie, Gitter endet
+        if((A[1]*sg<0&&b0*sg>0)||(B[1]*sg<0&&b1*sg>0)||(C[1]*sg<0&&b0*sg>0)||(D[1]*sg<0&&b1*sg>0))return 2;
+        if((B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0])>=0)return 2;}
+      const cx=(A[0]+B[0]+C[0]+D[0])/4,cz=(A[1]+B[1]+C[1]+D[1])/4;
+      const lr=Math.max(Math.hypot(C[0]-A[0],C[1]-A[1]),Math.hypot(D[0]-B[0],D[1]-B[1]));
+      const lf=Math.max(Math.hypot(B[0]-A[0],B[1]-A[1]),Math.hypot(D[0]-C[0],D[1]-C[1]));
+      const rad=Math.max(lr,lf)*0.9+1e-300;
+      if(!inFr(cx,0,cz,rad))return 0;
+      const dc=Math.max(Math.hypot(cx-E[0],E[1],cz-E[2])-rad,near),spx=Math.max(lr,lf)*focal/dc;
+      if(spx<0.3)return 1;
+      if(depth<44&&spx>minPx){
+        if(lf>1.6*lr&&b1-b0>1e-13){const bl=sstep(1.6,2.3,lf/lr)*sstep(minPx,1.4*minPx,spx);
+          if(bl>0.01){const bm=(b0+b1)/2;cell(b0,bm,T0,T1,depth+1,f*bl,fb0,fT0,false,top);cell(bm,b1,T0,T1,depth+1,f*bl,f*bl,fT0,right,top);return 0;}}
+        else if(lr>1.6*lf){const bl=sstep(1.6,2.3,lr/lf)*sstep(minPx,1.4*minPx,spx);
+          if(bl>0.01){const Tm=(T0+T1)/2;cell(b0,b1,T0,Tm,depth+1,f*bl,fb0,fT0,right,false);cell(b0,b1,Tm,T1,depth+1,f*bl,fb0,f*bl,right,top);return 0;}}
+      }
+      if(++cells>CAP){over=true;return 0;}
+      if(lr<minH)minH=lr;
+      rayEdge(b0,T0,T1,fb0);line(A,B,fT0);
+      if(right)rayEdge(b1,T0,T1,1);
+      if(top)line(C,D,1);
+      return 0;
+    }
+    for(let j=0;j<NB;j++){
+      const b0=B0+j*DB,b1=b0+DB,r0=getRay(a,b0),r1=getRay(a,b1);
+      const Tend=Math.min(r0.Tend,r1.Tend),kmax=Math.floor(Tend/DT),both=r0.cap&&r1.cap;
+      let tiny=0;
+      for(let k=0;k<kmax;k++){
+        const res=cell(b0,b1,k*DT,(k+1)*DT,0,1,1,1,j===NB-1,k===kmax-1);
+        if(res===2)break;
+        if(res===1&&both){if(++tiny>3)break;}else tiny=0;
+      }
+    }
+    return {over,cells,O,minH};
+  }
+
+  // ---------- radiale Raumelemente: Schalen + Strahlen ----------
+  function radial(){
+    const a=rs,n=S.n,SQ3=Math.sqrt(3);
+    const sig=x=>{const r=a+x;if(a<=0)return x;if(n===1)return r+a*Math.log(x);if(n===2)return r+a/2*(Math.log(x)-Math.log(2*a+x));
+      return r+a/3*(Math.log(x)-0.5*Math.log(r*r+a*r+a*a)-SQ3*Math.atan((2*r+a)/(a*SQ3)));};
+    const xOf=sg=>{let lo=-690,hi=Math.log(4*L);for(let i=0;i<90;i++){const m=(lo+hi)/2;if(sig(Math.exp(m))<sg)lo=m;else hi=m;}return Math.exp((lo+hi)/2);};
+    // Schalen von außen nach innen, gleichmäßig in der Zählkoordinate σ = ∫dr/φ(r)
+    const xs=[L-a],s0=sig(L-a),pxW=cam.dist/focal;
+    for(let k=1;k<600;k++){const x=xOf(s0-k);if(a<=0&&x<0.75)break;if(xs[xs.length-1]-x<1.2*pxW)break;xs.push(x);}
+    const r1=Math.max(1.3*a,1);
+    const bOf=r=>1-sstep(r1,L,r);
+    const Nof=r=>3*Math.pow(2,Math.max(0,Math.min(2,Math.round(Math.log2(2*r/3)))));
+    // Punkt auf Schale: Würfelfläche (Achse ax, Vorzeichen sg, Parameter u,v) zwischen Würfel und Kugel überblendet
+    const fp=(ax,sg,u,v,x)=>{const r=a+x,b=bOf(r);let cx,cy,cz;if(ax===0){cx=sg;cy=u;cz=v;}else if(ax===1){cx=u;cy=sg;cz=v;}else{cx=u;cy=v;cz=sg;}
+      const l=Math.hypot(cx,cy,cz),k=r*((1-b)+b/l);wx=cx*k;wy=cy*k;wz=cz*k;return b>=1?x:Math.hypot(wx,wy,wz)-a;};
+    const cut=mode==='cut';
+    function curve(F,t0,t1,depth){
+      const h0=F(t0);const Ax=wx,Ay=wy,Az=wz;const h1=F(t1);const Bx=wx,By=wy,Bz=wz;
+      const mx=(Ax+Bx)/2,my=(Ay+By)/2,mz=(Az+Bz)/2,len=Math.hypot(Bx-Ax,By-Ay,Bz-Az),rad=len*0.75;
+      if(depth>2&&!inFr(mx,my,mz,rad))return;
+      const dc=Math.max(Math.hypot(mx-E[0],my-E[1],mz-E[2])-rad,near);
+      if(depth<3||(len*focal/dc>SEGPX&&depth<60)){const tm=(t0+t1)/2;curve(F,t0,tm,depth+1);curve(F,tm,t1,depth+1);return;}
+      if(cut&&mx>1e-12&&mz>1e-12)return;
+      push(Ax,Ay,Az,1,h0);push(Bx,By,Bz,1,h1);
+    }
+    function ray(ax,sg,u,v,xo,xi){
+      const F=t=>fp(ax,sg,u,v,xi+(xo-xi)*t);
+      const h0=F(0);const Ax=wx,Ay=wy,Az=wz;const h1=F(1);const Bx=wx,By=wy,Bz=wz;
+      const mx=(Ax+Bx)/2,my=(Ay+By)/2,mz=(Az+Bz)/2,len=Math.hypot(Bx-Ax,By-Ay,Bz-Az);
+      if(!inFr(mx,my,mz,len*0.75))return;
+      if(cut&&mx>1e-12&&mz>1e-12)return;
+      const dc=Math.max(Math.hypot(mx-E[0],my-E[1],mz-E[2])-len,near);
+      if(len*focal/dc>SEGPX){curve(F,0,1,3);return;}
+      push(Ax,Ay,Az,1,h0);push(Bx,By,Bz,1,h1);
+    }
+    const plane=mode==='plane';
+    const faces=plane?[[0,1],[0,-1],[2,1],[2,-1]]:[[0,1],[0,-1],[1,1],[1,-1],[2,1],[2,-1]];
+    for(let k=0;k<xs.length;k++){
+      const x=xs[k],N=Nof(a+x),g=i=>-1+2*i/N;
+      for(const [ax,sg] of faces){
+        if(plane){ // nur der Äquatorschnitt y = 0
+          if(ax===0)curve(t=>fp(0,sg,0,t,x),-1,1,0);else curve(t=>fp(2,sg,t,0,x),-1,1,0);
+        }else for(let i=0;i<=N;i++){curve(t=>fp(ax,sg,g(i),t,x),-1,1,0);curve(t=>fp(ax,sg,t,g(i),x),-1,1,0);}
+        if(cut){ // Schnittflächen x = 0 und z = 0 ausdrücklich zeichnen
+          if(ax!==0)curve(t=>fp(ax,sg,0,t,x),-1,1,0);
+          if(ax!==2)curve(t=>fp(ax,sg,t,0,x),-1,1,0);
+          if(k+1<xs.length){const xi=xs[k+1],Ni=Nof(a+xi),gi=i=>-1+2*i/Ni;for(let i=0;i<=Ni;i++){
+            if(ax!==0)ray(ax,sg,0,gi(i),x,xi);if(ax!==2)ray(ax,sg,gi(i),0,x,xi);}}
+        }
+        if(k+1<xs.length){const xi=xs[k+1],Ni=Nof(a+xi),gi=i=>-1+2*i/Ni;
+          if(plane){for(let i=0;i<=Ni;i++){if(ax===0)ray(0,sg,0,gi(i),x,xi);else ray(2,sg,gi(i),0,x,xi);}}
+          else for(let i=0;i<=Ni;i++)for(let j=0;j<=Ni;j++)ray(ax,sg,gi(i),gi(j),x,xi);}
+        else if(a<=0){ // ohne Masse: Strahlen bis zur Mitte
+          const Ni=Nof(a+x),gi=i=>-1+2*i/Ni;
+          if(plane){for(let i=0;i<=Ni;i++){if(ax===0)ray(0,sg,0,gi(i),x,1e-9);else ray(2,sg,gi(i),0,x,1e-9);}}
+          else for(let i=0;i<=Ni;i++)for(let j=0;j<=Ni;j++)ray(ax,sg,gi(i),gi(j),x,1e-9);}
+      }
+    }
+    return {over:false,cells:xs.length,O,minH:xs.length>1?xs[xs.length-2]-xs[xs.length-1]:1};
+  }
+}
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('c');
+const gl=cv.getContext('webgl',{antialias:true,alpha:false,depth:false});
+if(!gl){$('stats').textContent='WebGL wird von diesem Browser nicht unterstützt.';}
+else{
+function sh_(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.log(gl.getShaderInfoLog(s));return s;}
+function prog(vs,fs){const p=gl.createProgram();gl.attachShader(p,sh_(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh_(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);
+  const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name);}return {p,u};}
+const lineP=prog(
+`attribute vec3 aPos;attribute vec4 aCol;attribute float aH;uniform mat4 uMVP;varying vec3 vP;varying vec4 vC;varying float vH;
+void main(){vP=aPos;vC=aCol;vH=aH;gl_Position=uMVP*vec4(aPos,1.0);}`,
+`precision highp float;varying vec3 vP;varying vec4 vC;varying float vH;
+uniform vec3 uE;uniform vec3 uEh;uniform vec3 uEl;uniform float uK;uniform float uRs;uniform float uDist;uniform float uRay;uniform vec3 uFw;uniform vec2 uFd;
+void main(){vec3 v=vP-uE;float a=dot(v,v);
+ if(uRs>0.0&&vH<0.0)discard;
+ if(uRs>0.0&&uRay>0.0){if(uK<=0.0)discard;float b=dot(uEh,v)+dot(uEl,v);float disc=b*b-a*uK;if(disc>0.0&&b<0.0){float t=uK/(-b+sqrt(disc));if(t<1.0)discard;}}
+ float f=1.0-smoothstep(uDist*uFd.x,uDist*uFd.y,dot(v,uFw));
+ gl_FragColor=vec4(vC.rgb,vC.a*f);}`);
+const bgP=prog(
+`attribute vec2 aP;varying vec2 vN;void main(){vN=aP;gl_Position=vec4(aP,0.0,1.0);}`,
+`precision highp float;varying vec2 vN;
+uniform vec3 uF;uniform vec3 uR;uniform vec3 uU;uniform float uTx;uniform float uTy;uniform vec3 uTd;uniform vec3 uD;uniform float uK;uniform float uRs;
+void main(){vec3 bg=vec3(0.02,0.03,0.06)+vec3(0.012,0.018,0.035)*(1.0-0.5*length(vN));
+ if(uRs<=0.0){gl_FragColor=vec4(bg,1.0);return;}
+ if(uK<=0.0){gl_FragColor=vec4(0.0,0.0,0.0,1.0);return;}
+ float x=vN.x*uTx,y=vN.y*uTy;vec3 d=uF+uR*x+uU*y;float a=dot(d,d);
+ float b=uTd.x+x*uTd.y+y*uTd.z+dot(uD,d);float disc=b*b-a*uK;
+ if(disc>=0.0&&b<0.0){gl_FragColor=vec4(0.0,0.0,0.0,1.0);}else{gl_FragColor=vec4(bg,1.0);}}`);
+const ptP=prog(
+`attribute vec3 aPos;attribute vec3 aCol;attribute float aSize;uniform mat4 uMVP;varying vec3 vCol;
+void main(){gl_Position=uMVP*vec4(aPos,1.0);gl_PointSize=aSize;vCol=aCol;}`,
+`precision mediump float;varying vec3 vCol;void main(){vec2 c=gl_PointCoord-0.5;float a=smoothstep(0.5,0.05,length(c));gl_FragColor=vec4(vCol*a,1.0);}`);
+const lineB=gl.createBuffer(),bgB=gl.createBuffer(),pB=gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,bgB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+let lineN=0,O=[0,0,0],lastB=0,need=true,lastCam=null,cellsN=0,minH=1,limited=false;
+
+function camSig(){return {T:cam.T.slice(),d:cam.dist,y:cam.yaw,p:cam.pitch};}
+function camMoved(){if(!lastCam)return true;const c=lastCam;
+  if(Math.abs(Math.log(cam.dist/c.d))>0.15)return true;
+  if(Math.hypot(cam.T[0]-c.T[0],cam.T[1]-c.T[1],cam.T[2]-c.T[2])>0.15*cam.dist)return true;
+  if(Math.abs(cam.yaw-c.y)+Math.abs(cam.pitch-c.p)>0.14)return true;return false;}
+const WSRC=$('geo').textContent+`
+self.onmessage=e=>{const m=e.data;Object.assign(S,m.S);Object.assign(cam,m.cam);let mp=m.mp,res,lim=false;
+for(let i=0;i<4;i++){res=build(mp,m.W,m.H);if(!res.over)break;mp*=1.5;lim=true;}
+const out=BUF.slice(0,nB);postMessage({buf:out,O:res.O,cells:res.cells,minH:res.minH,lim},[out.buffer]);};`;
+let worker=null,busy=false,sent=null;
+try{worker=new Worker(URL.createObjectURL(new Blob([WSRC],{type:'text/javascript'})));
+  worker.onmessage=e=>{busy=false;apply(e.data.buf,e.data,sent);};
+  worker.onerror=()=>{worker=null;busy=false;};}catch(err){worker=null;}
+function apply(buf,m,sig){O=m.O;cellsN=m.cells;minH=m.minH;limited=m.lim;
+  gl.bindBuffer(gl.ARRAY_BUFFER,lineB);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.DYNAMIC_DRAW);lineN=buf.length/8;lastCam=sig;}
+function rebuild(){
+  const sig=camSig();
+  if(worker){if(busy)return false;busy=true;sent=sig;
+    worker.postMessage({S:{...S},cam:{T:cam.T.slice(),yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist,onS:cam.onS},mp:PXS[S.detail],W:innerWidth,H:innerHeight});return true;}
+  let mp=PXS[S.detail],res,lim=false;
+  for(let i=0;i<4;i++){res=build(mp,innerWidth,innerHeight);if(!res.over)break;mp*=1.5;lim=true;}
+  apply(BUF.slice(0,nB),{O:res.O,cells:res.cells,minH:res.minH,lim},sig);return true;
+}
+
+// ---------- Kamera-Bedienung ----------
+function setCamSafe(fn){const old={T:cam.T.slice(),yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist,onS:cam.onS};fn();
+  if(S.rs>0&&kOf(cam.T,cam.yaw,cam.pitch,cam.dist,cam.onS)<=0&&kOf(old.T,old.yaw,old.pitch,old.dist,old.onS)>0)Object.assign(cam,old);}
+function zoomAt(sx,sy,f){
+  if(cam.dist*f<MIND)f=MIND/cam.dist;if(cam.dist*f>80)f=80/cam.dist;
+  const {F,R,U}=basis(),E=eyeOf(cam.T,cam.yaw,cam.pitch,cam.dist);
+  const tx=Math.tan(FOV/2)*innerWidth/innerHeight,ty=Math.tan(FOV/2);
+  const x=(sx/innerWidth*2-1)*tx,y=(1-sy/innerHeight*2)*ty;
+  const d=[F[0]+R[0]*x+U[0]*y,F[1]+R[1]*x+U[1]*y,F[2]+R[2]*x+U[2]*y];
+  let P=null;
+  if(HR()>0){const a=dot(d,d),b=dot(E,d),k=kOf(cam.T,cam.yaw,cam.pitch,cam.dist,cam.onS),disc=b*b-a*k;
+    if(k>0&&disc>=0){const t=(-b-Math.sqrt(disc))/a;if(t>0)P=[E[0]+t*d[0],E[1]+t*d[1],E[2]+t*d[2]];}}
+  if(!P){const t=cam.dist/dot(d,F);P=[E[0]+t*d[0],E[1]+t*d[1],E[2]+t*d[2]];}
+  const centre=Math.abs(sx-innerWidth/2)<1&&Math.abs(sy-innerHeight/2)<1;
+  setCamSafe(()=>{cam.T=[P[0]+(cam.T[0]-P[0])*f,P[1]+(cam.T[1]-P[1])*f,P[2]+(cam.T[2]-P[2])*f];cam.dist*=f;if(!centre)cam.onS=false;});
+}
+function zoomC(f){if(cam.dist*f<MIND)f=MIND/cam.dist;cam.dist=Math.min(80,cam.dist*f);}
+function pan(dx,dy){const {R,U}=basis(),s=2*cam.dist*Math.tan(FOV/2)/innerHeight;
+  setCamSafe(()=>{cam.T=[cam.T[0]+(-dx*R[0]+dy*U[0])*s,cam.T[1]+(-dx*R[1]+dy*U[1])*s,cam.T[2]+(-dx*R[2]+dy*U[2])*s];cam.onS=false;});}
+
+const ptrs=new Map();let lastPinch=0,lastMid=null,lastTouch=0,anim=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});lastTouch=performance.now();lastPinch=0;lastMid=null;if(anim){anim=null;updEdge();}});
+cv.addEventListener('pointermove',e=>{
+  const p=ptrs.get(e.pointerId);if(!p)return;
+  const ox=p.x,oy=p.y;p.x=e.clientX;p.y=e.clientY;lastTouch=performance.now();
+  if(ptrs.size===1){setCamSafe(()=>{cam.yaw-=(p.x-ox)*0.005;cam.pitch=Math.max(-1.55,Math.min(1.55,cam.pitch+(p.y-oy)*0.005));});}
+  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    if(lastMid)pan(m.x-lastMid.x,m.y-lastMid.y);
+    if(lastPinch&&d>0)zoomAt(m.x,m.y,lastPinch/d);
+    lastPinch=d;lastMid=m;}
+});
+const up=e=>{ptrs.delete(e.pointerId);lastPinch=0;lastMid=null;};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();if(anim){anim=null;updEdge();}zoomAt(e.clientX,e.clientY,Math.exp(e.deltaY*0.0015));lastTouch=performance.now();},{passive:false});
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();$('stats').textContent='Grafikspeicher voll – bitte Detail senken und Seite neu laden.';});
+
+function flyToEdge(){
+  if(S.rs<=0){S.rs=1.5;rsI.value=1.5;$('rsv').textContent='1,50';need=true;}
+  if(S.mode==='full')setMode('cut');
+  const rs=HR();let P,yaw,pitch;
+  if(S.elem==='light'){P=[-rs,0,0];yaw=0;pitch=1.55;}
+  else if(S.mode==='plane'){P=[rs,0,0];yaw=0;pitch=1.55;}else{P=[0,0,rs];yaw=Math.PI/2;pitch=0;}
+  let dy=yaw-cam.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+  anim={kind:'edge',t:0,dur:1.8,from:{T:cam.T.slice(),yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist},to:{T:P,yaw:cam.yaw+dy,pitch,dist:rs*1.2}};
+  setAuto(false);S.inf=false;updEdge();
+}
+function updEdge(){const on=(!!anim&&anim.kind==='edge')||S.inf;const b=$('edge');b.classList.toggle('on',on);b.textContent=on?'■ Stopp':'Zum Horizont';}
+function setAuto(v){S.auto=v;$('auto').classList.toggle('on',v);}
+function setInf(v){S.inf=v;updEdge();}
+function setMode(m){S.mode=m;for(const b of $('mode').children)b.classList.toggle('on',b.dataset.m===m);need=true;}
+
+// ---------- Laser ----------
+const lasers=[];let laserKind=null,laserDirty=false;const LX0=-9,VT=2.0;let bcC={a:-1,b:0};
+function bCrit(a){if(a<=0)return 0;if(bcC.a===a)return bcC.b;let lo=0,hi=14;for(let i=0;i<46;i++){const m=(lo+hi)/2;if(traceRay(a,m,LX0,800).cap)lo=m;else hi=m;}bcC={a,b:lo};return lo;}
+function makeLasers(){
+  lasers.length=0;if(!laserKind)return;const a=S.rs/4,bc=bCrit(a);let bs;
+  if(laserKind==='weit')bs=[a>0?Math.max(1.45*bc,Math.min(2.2*bc,5.8)):4];
+  else if(laserKind==='nah')bs=[a>0?1.1*bc:2];
+  else if(laserKind==='kreis')bs=[a>0?bc*(1+3e-6):1];
+  else if(laserKind==='fall')bs=[a>0?0.6*bc:0.5];
+  else{bs=[];const B=Math.max(5.8,1.2*bc);for(let i=0;i<15;i++)bs.push(-B+2*B*i/14);}
+  for(const b of bs)lasers.push({r:traceRay(a,b,LX0,800),t:0});
+}
+$('laser').addEventListener('click',e=>{const k=e.target.dataset.l;if(!k)return;
+  laserKind=(k===laserKind)?null:k;for(const b of $('laser').children)b.classList.toggle('on',b.dataset.l===laserKind);makeLasers();});
+const lzB=gl.createBuffer();
+function laserGeom(){ // Linien + Köpfe, relativ zu O; außerhalb des Lichtgitters auf Schwarzschild-r umgerechnet
+  const a=S.rs/4,light=S.elem==='light',L=[],H=[];
+  const map=(x,z)=>{if(light||a<=0)return [x,z,a>0?Math.hypot(x,z)-a:1];const rho=Math.hypot(x,z),f=(1+a/rho)*(1+a/rho);return [x*f,z*f,rho*f-S.rs];};
+  for(const l of lasers){const r=l.r,Th=Math.min(l.t*VT,r.Tend);let p=map(r.X[0],r.Z[0]);
+    for(let i=1;i<r.T.length&&r.T[i]<=Th;i++){const q=map(r.X[i],r.Z[i]);L.push(p[0]-O[0],-O[1],p[1]-O[2],0.45,1,0.5,1,p[2],q[0]-O[0],-O[1],q[1]-O[2],0.45,1,0.5,1,q[2]);p=q;}
+    const hp=rayAt(r,Th);if(hp){const q=map(hp[0],hp[1]);L.push(p[0]-O[0],-O[1],p[1]-O[2],0.45,1,0.5,1,p[2],q[0]-O[0],-O[1],q[1]-O[2],0.45,1,0.5,1,q[2]);
+      const rho=Math.hypot(hp[0],hp[1]),g=a>0?Math.min(1,1/nIso(rho,a)*1.4):1;H.push(q[0]-O[0],-O[1],q[1]-O[2],0.5*g+0.1,1.2*g+0.15,0.6*g+0.1,(10+12*g)*(cv.width/innerWidth));}}
+  return {L,H};
+}
+
+// ---------- Sonden ----------
+const probes=[];const V=1.3;
+function drop(){
+  if(S.rs<=0){$('probe').textContent='Ohne Masse fällt nichts – erst die Masse erhöhen.';return;}
+  const ang=S.mode==='cut'?0.25+Math.random()*1.07:Math.random()*Math.PI*2;
+  const y=S.mode==='plane'?0:(Math.random()-0.5)*0.5;
+  const d=[Math.sin(ang),y,Math.cos(ang)],l=Math.hypot(...d);
+  probes.push({d:d.map(v=>v/l),s:5.6,t:0});if(probes.length>8)probes.shift();
+}
+function sup(e){const m={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};return String(e).split('').map(c=>m[c]||c).join('');}
+function fmt(v){if(v>=0.1&&v<1e5)return v.toLocaleString('de-DE',{maximumFractionDigits:v>=10?1:3});if(v===0)return '0';const e=Math.floor(Math.log10(v)),m=v/Math.pow(10,e);return m.toFixed(1).replace('.',',')+'·10'+sup(e);}
+
+// ---------- Bedienfeld ----------
+const rsI=$('rs');
+rsI.addEventListener('input',()=>{S.rs=+rsI.value;$('rsv').textContent=S.rs.toFixed(2).replace('.',',');cam.onS=false;need=true;if(laserKind)laserDirty=true;});
+$('cv').addEventListener('input',e=>{S.c=+e.target.value;$('cvv').textContent=S.c.toFixed(2).replace('.',',');need=true;});
+$('dt').addEventListener('input',e=>{S.detail=+e.target.value;$('dtv').textContent=e.target.value;need=true;});
+$('fall').addEventListener('click',e=>{const k=e.target.dataset.n;if(!k)return;S.n=+k;for(const b of $('fall').children)b.classList.toggle('on',b.dataset.n===k);need=true;});
+$('mode').addEventListener('click',e=>{const m=e.target.dataset.m;if(m)setMode(m);});
+$('elem').addEventListener('click',e=>{const k=e.target.dataset.e;if(!k)return;const was=S.elem;S.elem=k;
+  for(const b of $('elem').children)b.classList.toggle('on',b.dataset.e===k);
+  const dim=(el,on)=>{el.closest('.row').style.opacity=on?0.4:1;el.style.pointerEvents=on?'none':'';};
+  dim($('cv'),k!=='cube');dim($('fall'),k==='light');dim($('mode'),k==='light');
+  if(k==='light'&&was!=='light'){setInf(false);setAuto(false);anim={kind:'view',t:0,dur:1.4,from:{T:cam.T.slice(),yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist},to:{T:[0,0,0],yaw:Math.atan2(Math.sin(-cam.yaw),Math.cos(-cam.yaw))+cam.yaw,pitch:1.45,dist:13}};cam.onS=false;}
+  if((k==='light')!==(was==='light'))cam.onS=false;
+  if(laserKind)makeLasers();need=true;});
+$('auto').onclick=()=>setAuto(!S.auto);
+$('edge').onclick=()=>{if(anim||S.inf){anim=null;setInf(false);}else flyToEdge();};
+$('drop').onclick=drop;
+$('clr').onclick=()=>{probes.length=0;$('probe').textContent='';};
+$('zin').onclick=()=>{zoomC(0.6);};$('zout').onclick=()=>{anim=null;setInf(false);zoomC(1/0.6);};
+$('reset').onclick=()=>{anim=null;setInf(false);updEdge();cam.T=[0,0,0];cam.yaw=0.78;cam.pitch=0.42;cam.dist=17;cam.onS=false;};
+$('ibtn').onclick=()=>{$('info').style.display='flex';};
+$('iclose').onclick=()=>{$('info').style.display='none';};
+$('info').addEventListener('click',e=>{if(e.target.id==='info')$('info').style.display='none';});
+$('tog').onclick=()=>{const c=$('panel').classList.toggle('closed');$('togi').textContent=c?'▸':'▾';$('tog').setAttribute('aria-expanded',!c);};
+if(innerWidth<640)$('tog').click();
+function resize(){const dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);need=true;}
+addEventListener('resize',resize);resize();
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)setAuto(false);
+
+// ---------- Zeichnen ----------
+const f32=a=>new Float32Array(a);
+let tPrev=performance.now();
+function frame(t){
+  const dt=Math.min(0.05,(t-tPrev)/1000);tPrev=t;
+  if(window.SEC&&window.SEC!=='rz'){requestAnimationFrame(frame);return;}
+  if(anim){anim.t+=dt;const u=Math.min(1,anim.t/anim.dur),e=u*u*(3-2*u),A=anim.from,B=anim.to;
+    cam.T=[0,1,2].map(i=>A.T[i]+(B.T[i]-A.T[i])*e);cam.yaw=A.yaw+(B.yaw-A.yaw)*e;cam.pitch=A.pitch+(B.pitch-A.pitch)*e;
+    cam.dist=Math.exp(Math.log(A.dist)+(Math.log(B.dist)-Math.log(A.dist))*e);
+    if(u>=1){cam.T=B.T.slice();if(anim.kind==='edge'){cam.onS=true;anim=null;setInf(true);}else{anim=null;updEdge();}}}
+  else if(S.inf){if(cam.dist*Math.exp(-0.45*dt)<MIND){cam.dist=MIND;setInf(false);}else cam.dist*=Math.exp(-0.45*dt);}
+  if(S.auto&&!anim&&t-lastTouch>2500)setCamSafe(()=>{cam.yaw+=dt*0.08;});
+  if((need||camMoved())&&t-lastB>60&&!busy){if(rebuild()){need=false;lastB=performance.now();}}
+  const rs=S.rs;
+  for(const p of probes){p.t+=dt;if(rs<=0)continue;if(p.s<=rs)p.s=rs*(1+1e-6);
+    for(let k=0;k<8;k++){const v=(1-rs/p.s)*Math.sqrt(rs/p.s)*V;p.s=Math.max(rs*(1+1e-13),p.s-v*dt/8);}}
+
+  const E=eyeOf(cam.T,cam.yaw,cam.pitch,cam.dist),K=kOf(cam.T,cam.yaw,cam.pitch,cam.dist,cam.onS);
+  const Erel=[E[0]-O[0],E[1]-O[1],E[2]-O[2]],Trel=[cam.T[0]-O[0],cam.T[1]-O[1],cam.T[2]-O[2]];
+  const near=cam.dist*0.002,far=cam.dist*4000+1;
+  const mvp=f32(mul(persp(FOV,cv.width/cv.height,near,far),lookAt(Erel,Trel)));
+  const {F,R,U,b}=basis();
+  gl.viewport(0,0,cv.width,cv.height);
+  // Hintergrund + Horizont (analytische Kugel)
+  gl.disable(gl.BLEND);gl.useProgram(bgP.p);const u=bgP.u;
+  gl.uniform3fv(u.uF,f32(F));gl.uniform3fv(u.uR,f32(R));gl.uniform3fv(u.uU,f32(U));
+  gl.uniform1f(u.uTx,Math.tan(FOV/2)*cv.width/cv.height);gl.uniform1f(u.uTy,Math.tan(FOV/2));
+  gl.uniform3fv(u.uTd,f32([dot(cam.T,F),dot(cam.T,R),dot(cam.T,U)]));
+  gl.uniform3fv(u.uD,f32([cam.dist*b[0],cam.dist*b[1],cam.dist*b[2]]));
+  gl.uniform1f(u.uK,K);gl.uniform1f(u.uRs,HR());
+  let a=gl.getAttribLocation(bgP.p,'aP');gl.bindBuffer(gl.ARRAY_BUFFER,bgB);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  gl.drawArrays(gl.TRIANGLES,0,3);gl.disableVertexAttribArray(a);
+  // Gitter
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  gl.useProgram(lineP.p);const v=lineP.u;
+  gl.uniformMatrix4fv(v.uMVP,false,mvp);gl.uniform3fv(v.uE,f32(Erel));
+  const Eh=f32(E),El=f32([E[0]-Eh[0],E[1]-Eh[1],E[2]-Eh[2]]);
+  gl.uniform3fv(v.uEh,Eh);gl.uniform3fv(v.uEl,El);gl.uniform1f(v.uK,K);gl.uniform1f(v.uRs,HR());gl.uniform1f(v.uDist,cam.dist);{const w=Math.min(1,Math.max(0,(Math.log(cam.dist/Math.max(rs,0.1))-Math.log(0.4))/Math.log(10)));gl.uniform3fv(v.uFw,f32(F));gl.uniform2fv(v.uFd,f32([1.03+0.6*w,1.5+4.5*w]));}
+  gl.uniform1f(v.uRay,cam.dist>0.002*Math.max(rs,0.1)?1:0);
+  const la=gl.getAttribLocation(lineP.p,'aPos'),lc=gl.getAttribLocation(lineP.p,'aCol'),lh=gl.getAttribLocation(lineP.p,'aH');
+  gl.bindBuffer(gl.ARRAY_BUFFER,lineB);gl.enableVertexAttribArray(la);gl.enableVertexAttribArray(lc);gl.enableVertexAttribArray(lh);
+  gl.vertexAttribPointer(la,3,gl.FLOAT,false,32,0);gl.vertexAttribPointer(lc,4,gl.FLOAT,false,32,12);gl.vertexAttribPointer(lh,1,gl.FLOAT,false,32,28);
+  if(lineN)gl.drawArrays(gl.LINES,0,lineN);
+  let LG=null;
+  if(lasers.length){if(laserDirty){laserDirty=false;makeLasers();}for(const l of lasers)l.t+=dt;LG=laserGeom();
+    if(LG.L.length){gl.bindBuffer(gl.ARRAY_BUFFER,lzB);gl.bufferData(gl.ARRAY_BUFFER,f32(LG.L),gl.DYNAMIC_DRAW);
+      gl.vertexAttribPointer(la,3,gl.FLOAT,false,32,0);gl.vertexAttribPointer(lc,4,gl.FLOAT,false,32,12);gl.vertexAttribPointer(lh,1,gl.FLOAT,false,32,28);
+      gl.uniform2fv(v.uFd,f32([50,60]));gl.drawArrays(gl.LINES,0,LG.L.length/8);}}
+  gl.disableVertexAttribArray(la);gl.disableVertexAttribArray(lc);gl.disableVertexAttribArray(lh);
+  if(LG&&LG.H.length){gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(ptP.p);gl.uniformMatrix4fv(ptP.u.uMVP,false,mvp);
+    gl.bindBuffer(gl.ARRAY_BUFFER,pB);gl.bufferData(gl.ARRAY_BUFFER,f32(LG.H),gl.DYNAMIC_DRAW);
+    const pa=gl.getAttribLocation(ptP.p,'aPos'),pc=gl.getAttribLocation(ptP.p,'aCol'),pz=gl.getAttribLocation(ptP.p,'aSize');
+    gl.enableVertexAttribArray(pa);gl.enableVertexAttribArray(pc);gl.enableVertexAttribArray(pz);
+    gl.vertexAttribPointer(pa,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(pc,3,gl.FLOAT,false,28,12);gl.vertexAttribPointer(pz,1,gl.FLOAT,false,28,24);
+    gl.drawArrays(gl.POINTS,0,LG.H.length/7);gl.disableVertexAttribArray(pa);gl.disableVertexAttribArray(pc);gl.disableVertexAttribArray(pz);
+    gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);}
+  // Sonden
+  if(probes.length){
+    gl.blendFunc(gl.ONE,gl.ONE);
+    const dpr=cv.width/innerWidth,data=[];
+    for(const p of probes){const g=rs>0?Math.sqrt(Math.max(0,1-rs/p.s)):1,bb=Math.max(g*g,0.05)*1.6;
+      const ps=S.elem==='light'?rToRho(p.s,rs):p.s;
+      data.push(p.d[0]*ps-O[0],p.d[1]*ps-O[1],p.d[2]*ps-O[2],(1-g+0.85*g)*bb,(0.12*(1-g)+0.92*g)*bb,(0.04*(1-g)+g)*bb,(8+14*g)*dpr);}
+    gl.useProgram(ptP.p);gl.uniformMatrix4fv(ptP.u.uMVP,false,mvp);
+    gl.bindBuffer(gl.ARRAY_BUFFER,pB);gl.bufferData(gl.ARRAY_BUFFER,f32(data),gl.DYNAMIC_DRAW);
+    const pa=gl.getAttribLocation(ptP.p,'aPos'),pc=gl.getAttribLocation(ptP.p,'aCol'),pz=gl.getAttribLocation(ptP.p,'aSize');
+    gl.enableVertexAttribArray(pa);gl.enableVertexAttribArray(pc);gl.enableVertexAttribArray(pz);
+    gl.vertexAttribPointer(pa,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(pc,3,gl.FLOAT,false,28,12);gl.vertexAttribPointer(pz,1,gl.FLOAT,false,28,24);
+    gl.drawArrays(gl.POINTS,0,probes.length);
+    gl.disableVertexAttribArray(pa);gl.disableVertexAttribArray(pc);gl.disableVertexAttribArray(pz);
+    const p=probes[probes.length-1];
+    if(rs>0){const g=Math.sqrt(Math.max(0,1-rs/p.s));
+      $('probe').textContent=`Letzte Sonde · Abstand zum Horizont: ${fmt(p.s-rs)} · ihre Uhr läuft mit ${fmt(g*100)} % · Helligkeit ${fmt(g*g*100)} % · Zeit außen: ${p.t.toFixed(1).replace('.',',')} s`;}
+  }
+  // Anzeigen
+  $('zoomv').textContent='Vergrößerung ×'+fmt(17/cam.dist);
+  const bw=2*cam.dist*Math.tan(FOV/2)*innerWidth/innerHeight;
+  $('stats').textContent=`Bildbreite: ${fmt(bw)} (rₛ = ${fmt(rs)}) · `+(S.elem==='light'?`Lichtzellen im Bild: ${cellsN.toLocaleString('de-DE')}`:S.elem==='rad'?`Schalen im Bild: ${cellsN.toLocaleString('de-DE')}`:`Würfel im Bild: ${cellsN.toLocaleString('de-DE')}`)+(limited?' · Detail reduziert':'')+(cam.dist<=MIND*1.01?' · Grenze der Rechengenauigkeit – es ginge unendlich so weiter':'');
+  $('inside').style.display=(rs>0&&K<=0)?'flex':'none';
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Raumzeit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#04060c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Raumzeit · Relativität</title>
+<link rel="stylesheet" href="css/raumzeit.css">
+</head>
+<body>
+<div class="page">
+  <a class="back" href="index.html" aria-label="Zurück zur Übersicht">‹</a>
+  <header class="topbar">
+    <h1>Relativität</h1>
+    <nav class="tabs" id="tabs">
+      <button data-t="grav" class="on">1 · Schwerkraft</button>
+      <button data-t="acc">2 · Beschleunigung</button>
+      <button data-t="mov">3 · Bewegung</button>
+      <button data-t="gps">4 · GPS</button>
+    </nav>
+  </header>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <aside class="side" id="side">
+
+    <!-- ===== 1 Schwerkraft ===== -->
+    <section data-t="grav" class="on">
+      <h2>Nahe einer Masse vergeht die Zeit langsamer</h2>
+      <p>Zwei gleiche Uhren: eine auf der Oberfläche, eine weiter oben. Die untere tickt langsamer. Die Lichtpulse, die unten im Sekundentakt losgeschickt werden, kommen oben in größeren Abständen und röter an.</p>
+      <div class="row"><div class="lab"><span>Himmelskörper</span></div>
+        <div class="seg" id="gBody" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr))">
+          <button data-b="0" class="on">Erde</button><button data-b="1">Sonne</button><button data-b="2">Weißer Zwerg</button><button data-b="3">Neutronen&shy;stern</button><button data-b="4" style="grid-column:span 2">fast ein schwarzes Loch</button>
+        </div></div>
+      <div class="row"><div class="lab"><span>Höhe der oberen Uhr</span><b id="gHv"></b></div><input type="range" id="gH" min="0" max="1000" value="700"></div>
+      <div class="row"><div class="lab"><span>Zeitraffer</span></div>
+        <div class="seg" id="gSp"><button data-s="1" class="on">Echtzeit</button><button data-s="3600">1 h/s</button><button data-s="86400">1 Tag/s</button><button data-s="31557600">1 Jahr/s</button></div></div>
+      <table class="nums">
+        <tr><td>Untere Uhr tickt mit</td><td id="gA"></td></tr>
+        <tr><td>Obere Uhr tickt mit</td><td id="gB"></td></tr>
+        <tr><td colspan="2" class="note" style="border:0;padding-top:0">jeweils verglichen mit einer Uhr sehr weit weg</td></tr>
+        <tr><td>Unten fehlen pro Tag</td><td id="gDay"></td></tr>
+      </table>
+      <div class="lab"><span>Seit dem Start fehlen der unteren Uhr</span></div>
+      <div class="big-num" id="gDiff">0</div>
+      <div class="row grid2"><button id="gReset">Uhren gleichstellen</button><button class="info-b" data-i="grav">Mehr dazu</button></div>
+      <p class="note" id="gNote"></p>
+    </section>
+
+    <!-- ===== 2 Beschleunigung ===== -->
+    <section data-t="acc">
+      <h2>Beschleunigung wirkt wie Schwerkraft</h2>
+      <p>Eine Rakete beschleunigt im leeren Weltraum gleichmäßig. Wer drin sitzt, wird zu Boden gedrückt, als stünde die Rakete auf einem Planeten. Auch die Uhren verhalten sich gleich: Die Uhr am Heck geht langsamer als die an der Spitze. Das ist Einsteins Äquivalenzprinzip.</p>
+      <div class="row"><div class="lab"><span>Die Rakete …</span></div>
+        <div class="seg" id="aMode"><button data-m="space" class="on">beschleunigt im All</button><button data-m="planet">steht auf einem Planeten</button></div></div>
+      <div class="row"><div class="lab"><span>Beschleunigung</span><b id="aGv"></b></div><input type="range" id="aG" min="1" max="20" step="1" value="1"></div>
+      <div class="row"><div class="lab"><span>Länge der Rakete</span><b id="aLv"></b></div><input type="range" id="aL" min="0" max="1000" value="250"></div>
+      <div class="row grid2"><button id="aP1">100 m, 1 g</button><button id="aP2">½ Lichtjahr, 1 g</button></div>
+      <div class="row"><div class="lab"><span>Zeitraffer</span></div>
+        <div class="seg" id="aSp"><button data-s="1" class="on">Echtzeit</button><button data-s="86400">1 Tag/s</button><button data-s="31557600">1 Jahr/s</button></div></div>
+      <table class="nums">
+        <tr><td>Spitze gegenüber Heck</td><td id="aR"></td></tr>
+        <tr><td>Am Heck fehlen pro Tag</td><td id="aDay"></td></tr>
+        <tr><td id="aCmpL">Gleiche Rakete auf dem Planeten</td><td id="aCmp"></td></tr>
+      </table>
+      <div class="lab"><span>Seit dem Start fehlen der Heck-Uhr</span></div>
+      <div class="big-num" id="aDiff">0</div>
+      <div class="row grid2"><button id="aReset">Uhren gleichstellen</button><button class="info-b" data-i="acc">Mehr dazu</button></div>
+      <p class="note" id="aNote"></p>
+    </section>
+
+    <!-- ===== 3 Bewegung ===== -->
+    <section data-t="mov">
+      <h2>Bewegte Uhren gehen langsamer, für beide</h2>
+      <p>Eine Lichtuhr: Ein Lichtpuls läuft zwischen zwei Spiegeln hin und her, jeder Treffer ist ein Tick. Fliegt die Uhr vorbei, muss das Licht schräg laufen, also einen längeren Weg. Weil Licht für jeden gleich schnell ist, tickt die bewegte Uhr langsamer.</p>
+      <div class="row"><div class="lab"><span>Was zeigen?</span></div>
+        <div class="seg" id="mMode"><button data-m="pass" class="on">Vorbeiflug</button><button data-m="twin">Zwillinge</button></div></div>
+      <div class="row"><div class="lab"><span>Geschwindigkeit</span><b id="mVv"></b></div><input type="range" id="mV" min="0" max="990" value="600"></div>
+      <div class="row" id="mViewRow"><div class="lab"><span>Sicht von</span></div>
+        <div class="seg" id="mView"><button data-v="A" class="on">A (B fliegt)</button><button data-v="B">B (A fliegt)</button></div></div>
+      <table class="nums">
+        <tr><td>Zeitdehnungsfaktor γ</td><td id="mG"></td></tr>
+        <tr><td id="mL1">1 Sekunde der bewegten Uhr dauert</td><td id="mT"></td></tr>
+        <tr id="mRowA"><td>Ticks Uhr A</td><td id="mA"></td></tr>
+        <tr id="mRowB"><td>Ticks Uhr B</td><td id="mB"></td></tr>
+      </table>
+      <div class="row grid2"><button id="mReset">Neu starten</button><button class="info-b" data-i="mov">Mehr dazu</button></div>
+      <p class="note" id="mNote"></p>
+    </section>
+
+    <!-- ===== 4 GPS ===== -->
+    <section data-t="gps">
+      <h2>GPS: Zwei Effekte gegeneinander</h2>
+      <p>Die Satelliten fliegen schnell, deshalb gehen ihre Uhren langsamer (spezielle Relativität). Sie sind aber weit oben im schwächeren Schwerefeld, deshalb gehen sie schneller (allgemeine Relativität). Der zweite Effekt gewinnt.</p>
+      <div class="row"><div class="lab"><span>Bahnhöhe</span><b id="sHv"></b></div><input type="range" id="sH" min="0" max="1000" value="0"></div>
+      <div class="row grid2"><button data-h="400">ISS</button><button data-h="x">Ausgleich</button><button data-h="20200" class="on">GPS</button><button data-h="35786">geostationär</button></div>
+      <table class="nums">
+        <tr><td>Bahngeschwindigkeit</td><td id="sV"></td></tr>
+        <tr><td>Umlaufzeit</td><td id="sT"></td></tr>
+        <tr><td style="color:#ff8f8f">Bewegung (spezielle R.)</td><td id="sSR"></td></tr>
+        <tr><td style="color:#7fb0ff">Höhe (allgemeine R.)</td><td id="sGR"></td></tr>
+        <tr><td><b>zusammen pro Tag</b></td><td id="sSum"></td></tr>
+        <tr><td>Ortungsfehler ohne Korrektur</td><td id="sErr"></td></tr>
+        </table>
+      <div class="lab"><span>Uhrfrequenz an Bord statt 10,23 MHz</span></div><div class="big-num" id="sF" style="font-size:22px"></div>
+      <div class="row grid2"><button id="sCor">Korrektur: aus</button><button class="info-b" data-i="gps">Mehr dazu</button></div>
+      <p class="note" id="sNote"></p>
+    </section>
+  </aside>
+</div>
+
+<div id="info"><div class="card"><div id="infoT"></div><button id="iclose" style="margin-top:8px">Schließen</button></div></div>
+
+<template id="i-grav"><h2>Gravitative Zeitdehnung</h2>
+<p>Eine ruhende Uhr im Abstand r vom Mittelpunkt einer Masse M tickt, verglichen mit einer Uhr sehr weit weg, mit dem Faktor √(1 − rₛ/r). Dabei ist rₛ = 2GM/c² der Schwarzschild-Radius. Für die Erde ist rₛ nur 9 mm, deshalb ist der Effekt winzig: Auf dem Mount Everest altert man pro Jahr etwa 30 Mikrosekunden schneller als am Meer. Messbar ist das trotzdem: Optische Atomuhren zeigen den Unterschied schon bei 1 cm Höhenunterschied.</p>
+<p>Je kompakter der Körper, desto stärker der Effekt. Auf einem Neutronenstern läuft die Zeit etwa 20 % langsamer. Bei „fast ein schwarzes Loch“ (eine gedachte Kugel nur 2 % über ihrem Horizont) steht die untere Uhr beinahe still. Am Horizont selbst würde sie für den fernen Beobachter ganz stehen bleiben.</p>
+<p>Die Lichtpulse zeigen, warum das kein optischer Trick ist: Was unten im Sekundentakt losgeschickt wird, kommt oben in längeren Abständen an. Die Frequenz sinkt, das Licht wird röter (gravitative Rotverschiebung). Das wurde 1959 im Pound-Rebka-Experiment an einem 22,5 m hohen Turm gemessen.</p></template>
+<template id="i-acc"><h2>Äquivalenzprinzip</h2>
+<p>In einer geschlossenen Kabine kann man nicht unterscheiden, ob man auf einem Planeten steht oder im All gleichmäßig beschleunigt wird. Einstein folgerte daraus: Was für Beschleunigung gilt, gilt auch für Schwerkraft.</p>
+<p>Warum geht die Heck-Uhr langsamer? Während ein Lichtpuls vom Heck zur Spitze unterwegs ist, wird die Rakete schneller. Die Spitze „flieht“ vor dem Licht, und die Pulse kommen gedehnt an. Für eine starre Rakete mit Heck-Beschleunigung g gilt genau: Die Spitze tickt um den Faktor 1 + gL/c² schneller.</p>
+<p>Bei kleinen Höhen ist das genau so viel wie auf einem Planeten mit gleicher Schwerkraft: 1 + gh/c². Bei sehr langen Raketen gibt es Unterschiede, weil die Schwerkraft eines Planeten mit der Höhe abnimmt, die Beschleunigung der Rakete aber nicht. Das Äquivalenzprinzip gilt deshalb nur „im Kleinen“.</p>
+<p>Ein verblüffendes Detail: Hinter einer beschleunigten Rakete gibt es einen Horizont, wie bei einem schwarzen Loch. Licht, das weiter als c²/g (bei 1 g knapp 1 Lichtjahr) hinter dem Heck startet, holt die Rakete nie ein. Deshalb kann eine starre Rakete auch nicht länger als c²/g sein.</p></template>
+<template id="i-mov"><h2>Zeitdehnung durch Bewegung</h2>
+<p>Lichtuhr: Spiegelabstand d, das Licht braucht für einmal hin und zurück 2d/c. Fliegt die Uhr mit v, läuft das Licht schräg. Weil es nach dem zweiten Postulat auch dann mit c läuft, braucht es länger. Aus dem Satz des Pythagoras folgt der Faktor γ = 1/√(1 − v²/c²).</p>
+<p><b>Symmetrie:</b> Fliegen A und B gleichförmig aneinander vorbei, misst jeder, dass die Uhr des anderen langsamer geht. Beide haben recht. Ein Widerspruch ist das nicht, denn „Wer ist jetzt älter?“ setzt Gleichzeitigkeit an zwei Orten voraus, und die hängt vom Bezugssystem ab.</p>
+<p><b>Zwillinge:</b> Eindeutig wird es erst, wenn sich beide wieder treffen. Dazu muss einer umkehren und wechselt dabei das Bezugssystem. Die Symmetrie ist gebrochen: Der Reisende ist jünger. Im Raumzeit-Diagramm ist sein Weg der „kürzere“, auch wenn er auf dem Papier länger aussieht. In der Raumzeit ist der gerade Weg der mit der meisten Eigenzeit.</p>
+<p>Gemessen wird das ständig: Myonen aus der Höhenstrahlung erreichen den Erdboden nur, weil ihre Uhr langsamer läuft. 1971 flogen Hafele und Keating Atomuhren um die Erde und fanden die vorhergesagten Abweichungen.</p></template>
+<template id="i-gps"><h2>Relativität im Navi</h2>
+<p>Gerechnet wird mit GM = 3,986 004 418 · 10¹⁴ m³/s², mittlerem Erdradius 6 371 km und c = 299 792 458 m/s. Für die GPS-Bahn (20 200 km über dem Boden, Radius 26 571 km) ergibt das:</p>
+<p>• Bewegung, 3,87 km/s: Faktor √(1 − v²/c²), etwa −7,2 µs pro Tag<br>• Höhe: Faktor √(1 − rₛ/r) / √(1 − rₛ/R), etwa +45,7 µs pro Tag<br>• zusammen etwa +38,5 µs pro Tag. In der Literatur steht meist 38,6 µs; der kleine Unterschied kommt von Erdabplattung und Erddrehung der Bodenuhr.</p>
+<p>Ein Empfänger rechnet aus den Laufzeiten der Signale. 38 µs mal Lichtgeschwindigkeit sind rund 11 km. Ohne Korrektur läge die Position also nach einem Tag etwa 11 km daneben, und der Fehler wächst jeden Tag weiter.</p>
+<p>Deshalb werden die Satellitenuhren schon vor dem Start verstimmt: Statt 10,23 MHz ticken sie mit 10,229 999 995 43 MHz. Im Orbit kommen sie dann für uns am Boden genau richtig an. Bei etwa 3 190 km Höhe heben sich beide Effekte auf, darunter überwiegt die Bewegung (ISS: Uhren gehen nach), darüber die Höhe.</p></template>
+
+<script>
+{
+'use strict';
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const C=299792458,G=6.6743e-11,GME=3.986004418e14,RE=6.371e6,DAY=86400,YEAR=31557600,LY=9.4607e15;
+let W=0,H=0,dpr=1;
+function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+addEventListener('resize',resize);
+// ---------- Formatierung ----------
+const nf=(v,d)=>v.toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
+function sig(v,n){if(v===0)return '0';const e=Math.floor(Math.log10(Math.abs(v))),d=Math.max(0,n-1-e);return nf(v,Math.min(d,12));}
+function dur(s){ // kleine Zeitspannen
+  const a=Math.abs(s);if(a===0)return '0 s';
+  if(a<1e-9)return sig(s*1e12,3)+' ps';if(a<1e-6)return sig(s*1e9,3)+' ns';if(a<1e-3)return sig(s*1e6,3)+' µs';
+  if(a<1)return sig(s*1e3,3)+' ms';if(a<120)return sig(s,3)+' s';if(a<7200)return sig(s/60,3)+' min';
+  if(a<2*DAY)return sig(s/3600,3)+' h';if(a<2*YEAR)return sig(s/DAY,3)+' Tage';return sig(s/YEAR,3)+' Jahre';}
+function clockTxt(s){ // abgelaufene Zeit
+  if(s<3600)return `${Math.floor(s/60)} min ${nf(s%60,1)} s`;
+  if(s<2*DAY)return `${Math.floor(s/3600)} h ${Math.floor(s%3600/60)} min`;
+  if(s<2*YEAR)return `${Math.floor(s/DAY)} Tage ${Math.floor(s%DAY/3600)} h`;
+  return `${nf(s/YEAR,2)} Jahre`;}
+function factor(f){const d=1-f;if(Math.abs(d)<1e-4)return (d>=0?'1 − ':'1 + ')+sig(Math.abs(d),3).replace(/^0,/,'0,');return nf(f,4).replace(/0+$/,'');}
+// präzise Hilfen
+const oneMinusSqrt1m=q=>q/(1+Math.sqrt(1-q));            // 1-√(1-q)
+const sqrt1pMinus1=p=>p/(1+Math.sqrt(1+p));                // √(1+p)-1
+
+// ---------- Zeichenhilfen ----------
+function clock(x,y,R,tau,col,label,sub){
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle='#0b1120';ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,R,0,6.2832);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='rgba(232,238,248,.5)';ctx.lineWidth=1.5;
+  for(let i=0;i<12;i++){const a=i/12*6.2832;ctx.beginPath();ctx.moveTo(Math.sin(a)*R*0.82,-Math.cos(a)*R*0.82);ctx.lineTo(Math.sin(a)*R*0.94,-Math.cos(a)*R*0.94);ctx.stroke();}
+  const hand=(a,l,w,c)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.sin(a)*l,-Math.cos(a)*l);ctx.stroke();};
+  hand((tau/43200%1)*6.2832,R*0.48,4,'#e8eef8');hand((tau/3600%1)*6.2832,R*0.72,3,'#e8eef8');hand((tau/60%1)*6.2832,R*0.86,1.8,col);
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,0,3.5,0,6.2832);ctx.fill();
+  ctx.textAlign='center';ctx.fillStyle='#e8eef8';ctx.font='600 15px Figtree,system-ui,sans-serif';if(label)ctx.fillText(label,0,-R-10);
+  ctx.font='13px Figtree,system-ui,sans-serif';ctx.fillStyle='#b8c3d6';if(sub)ctx.fillText(sub,0,R+20);
+  ctx.restore();
+}
+function waveRGB(l){ // Wellenlänge nm -> Farbe
+  let r=0,g=0,b=0;if(l<380)l=380;if(l>750)l=750;
+  if(l<440){r=(440-l)/60;b=1;}else if(l<490){g=(l-440)/50;b=1;}else if(l<510){g=1;b=(510-l)/20;}else if(l<580){r=(l-510)/70;g=1;}else if(l<645){r=1;g=(645-l)/65;}else r=1;
+  const f=l>700?0.3+0.7*(750-l)/50:1;return `rgb(${Math.round(255*r*f)},${Math.round(255*g*f)},${Math.round(255*b*f)})`;}
+function pulse(x,y,lam,len,vertical){ctx.strokeStyle=waveRGB(lam);ctx.lineWidth=2.2;ctx.beginPath();
+  for(let i=0;i<=24;i++){const t=i/24,o=Math.sin(t*6.2832*3)*5*Math.sin(t*Math.PI);vertical?(i?ctx.lineTo(x+o,y-len/2+t*len):ctx.moveTo(x+o,y-len/2)):(i?ctx.lineTo(x-len/2+t*len,y+o):ctx.moveTo(x-len/2,y+o));}ctx.stroke();}
+function stars(seed,n,shift){ctx.fillStyle='rgba(200,215,255,.55)';let s=seed;for(let i=0;i<n;i++){s=(s*16807)%2147483647;const x=s%10000/10000*W;s=(s*16807)%2147483647;const y=((s%10000/10000*H)+shift)%H;ctx.fillRect(x,y,1.5,1.5);}}
+
+// ================= 1 Schwerkraft =================
+const BODIES=[
+ {n:'Erde',M:5.972e24,R:6.371e6,c1:'#2f6fd1',c2:'#3fa36b'},
+ {n:'Sonne',M:1.989e30,R:6.957e8,c1:'#ffb347',c2:'#ffdf80'},
+ {n:'Weißer Zwerg',M:2.03e30,R:5.8e6,c1:'#cfe3ff',c2:'#ffffff'},
+ {n:'Neutronenstern',M:2.78e30,R:1.2e4,c1:'#7c8cff',c2:'#c6b8ff'},
+ {n:'fast ein schwarzes Loch',M:1.989e31,R:0,c1:'#000',c2:'#000'}];
+BODIES[4].R=1.02*2*G*BODIES[4].M/(C*C);
+const gS={b:0,u:700,sp:1,t:0,pulses:[],lastEmit:0};
+function gHeight(){if(gS.u>=1000)return Infinity;return BODIES[gS.b].R*Math.pow(10,-3+4*gS.u/1000);}
+function gCalc(){
+  const B=BODIES[gS.b],rs=2*G*B.M/(C*C),h=gHeight(),x1=rs/B.R,x2=isFinite(h)?rs/(B.R+h):0;
+  const a=Math.sqrt(1-x1),b=Math.sqrt(1-x2),q=(x1-x2)/(1-x2),lag=oneMinusSqrt1m(q); // 1-a/b
+  return {B,rs,h,a,b,lag,x1};
+}
+function lenTxt(m){if(!isFinite(m))return 'sehr weit weg';if(m<1)return nf(m*100,1)+' cm';if(m<1000)return sig(m,3)+' m';if(m<1e9)return sig(m/1000,3)+' km';return sig(m/1.496e11,3)+' AE';}
+function gUI(){const k=gCalc();
+  $('gHv').textContent=isFinite(k.h)?lenTxt(k.h)+' ('+sig(k.h/k.B.R,2)+' Radien)':'sehr weit weg';
+  $('gA').textContent=factor(k.a);$('gB').textContent=factor(k.b);$('gDay').textContent=dur(k.lag*DAY);
+  $('gNote').textContent=gS.b===0?'Bei der Erde ist der Effekt so klein, dass die Zeiger gleich aussehen. Mit „1 Jahr/s“ wächst der Unterschied in der großen Zahl sichtbar an.':
+    gS.b===4?'Eine gedachte Kugel nur 2 % über ihrem Horizont: Die untere Uhr steht fast still, das Licht kommt tiefrot an.':'Schwerkraft wirkt auf alle Uhren gleich, auch auf Herzschlag und Atome.';}
+function gDraw(dt){
+  const k=gCalc();gS.t+=dt*gS.sp;
+  const tl=gS.t*k.a,th=gS.t*k.b,diff=gS.t*(k.b-k.a);
+  $('gDiff').textContent=dur(diff);
+  // Szene
+  const pr=Math.min(W*0.42,H*0.42),cx=W*0.5,cy=H+pr*0.55,surf=cy-pr;
+  const B=k.B;
+  if(gS.b===4){ctx.fillStyle='#000';ctx.beginPath();ctx.arc(cx,cy,pr,0,6.2832);ctx.fill();ctx.strokeStyle='#ff9a3c';ctx.lineWidth=3;ctx.stroke();}
+  else{const gr=ctx.createRadialGradient(cx-pr*0.3,cy-pr*0.6,pr*0.1,cx,cy,pr);gr.addColorStop(0,B.c2);gr.addColorStop(1,B.c1);ctx.fillStyle=gr;ctx.beginPath();ctx.arc(cx,cy,pr,0,6.2832);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.stroke();}
+  const top=70,u=gS.u/1000,yTop=surf-60-(surf-60-top-60)*Math.min(1,u);
+  const yLow=surf-60;
+  ctx.strokeStyle='rgba(232,238,248,.25)';ctx.setLineDash([4,6]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx,yLow-48);ctx.lineTo(cx,yTop+48);ctx.stroke();ctx.setLineDash([]);
+  // Lichtpulse: unten im Sekundentakt (Eigenzeit), Farbe oben rotverschoben
+  if(gS.sp===1){if(tl-gS.lastEmit>=1||tl<gS.lastEmit){gS.lastEmit=Math.floor(tl);gS.pulses.push(0);}}
+  else if(performance.now()-gS.lastEmitR>900||!gS.lastEmitR){gS.lastEmitR=performance.now();gS.pulses.push(0);}
+  const lam0=470,lam1=lam0*k.b/k.a;
+  gS.pulses=gS.pulses.map(p=>p+dt/1.6).filter(p=>p<1);
+  for(const p of gS.pulses){const y=yLow-48-(yLow-yTop-96)*p;pulse(cx+70,y,lam0+(lam1-lam0)*p,34,true);}
+  ctx.fillStyle='#b8c3d6';ctx.font='13px Figtree,system-ui,sans-serif';ctx.textAlign='left';
+  ctx.fillText('Lichtpulse',cx+92,(yLow+yTop)/2);ctx.fillText(lam1>lam0+0.5?'kommen röter an':'Farbe gleich',cx+92,(yLow+yTop)/2+17);
+  const R=Math.min(46,H*0.08);
+  clock(cx,yTop,R,th,'#7fb0ff','oben',clockTxt(th));
+  clock(cx,yLow,R,tl,'#ffa94d','unten',clockTxt(tl));
+  ctx.textAlign='left';ctx.fillStyle='rgba(232,238,248,.85)';ctx.font='600 16px Figtree,system-ui,sans-serif';
+  ctx.fillText(B.n,16,26);ctx.font='14px Figtree,system-ui,sans-serif';ctx.fillStyle='#b8c3d6';ctx.fillText('Radius '+lenTxt(B.R)+' · Schwarzschild-Radius '+lenTxt(k.rs),16,46);
+}
+
+// ================= 2 Beschleunigung =================
+const aS={g:1,u:250,mode:'space',sp:1,t:0,pulses:[],lastR:0,shift:0};
+function aLen(){const g=aS.g*9.80665,Lmax=0.95*C*C/g,Lmin=10;return Lmin*Math.pow(Lmax/Lmin,aS.u/1000);}
+function aCalc(){const g=aS.g*9.80665,L=aLen(),x=g*L/(C*C);
+  const R=RE,M=g*R*R/G,rs=2*G*M/(C*C),x1=rs/R,x2=rs/(R+L),p=(x1-x2)/(1-x1),pl=sqrt1pMinus1(p); // planet top/bottom-1
+  return {g,L,x,pl,hor:C*C/g};}
+function lenA(m){if(m<1000)return sig(m,3)+' m';if(m<1e12)return sig(m/1000,3)+' km';return sig(m/LY,3)+' Lichtjahre';}
+function aUI(){const k=aCalc();
+  $('aGv').textContent=aS.g+' g';$('aLv').textContent=lenA(k.L);
+  const r=aS.mode==='space'?k.x:k.pl;
+  $('aR').textContent=r<1e-3?'+ '+sig(r,3).replace('.',',')+' schneller':'× '+nf(1+r,3);
+  $('aDay').textContent=dur(r/(1+r)*DAY);
+  $('aCmpL').textContent=aS.mode==='space'?'Gleiche Rakete auf einem Planeten mit '+aS.g+' g':'Gleiche Rakete im All mit '+aS.g+' g';
+  const o=aS.mode==='space'?k.pl:k.x;$('aCmp').textContent=o<1e-3?'+ '+sig(o,3):'× '+nf(1+o,3);
+  const same=Math.abs(k.x-k.pl)/k.x<0.01;
+  $('aNote').textContent=(same?'Hier sind Rakete und Planet praktisch nicht zu unterscheiden: Das ist das Äquivalenzprinzip. ':'Bei dieser Länge unterscheiden sich Rakete und Planet: Die Schwerkraft des Planeten wird nach oben schwächer, die Beschleunigung der Rakete nicht. Das Äquivalenzprinzip gilt nur im Kleinen. ')+
+    (aS.mode==='space'?'Horizont: '+lenA(k.hor)+' hinter dem Heck startet Licht, das die Rakete nie erreicht.':'');}
+function aDraw(dt){
+  const k=aCalc(),r=aS.mode==='space'?k.x:k.pl;aS.t+=dt*aS.sp;
+  const tt=aS.t,tb=aS.t/(1+r);$('aDiff').textContent=dur(aS.t*r/(1+r));
+  const cx=W*0.5,top=60,bot=H-70,rw=Math.min(120,W*0.22);
+  if(aS.mode==='space'){aS.shift+=dt*120;stars(7,140,aS.shift);}
+  else{ctx.fillStyle='#1d3b6b';ctx.fillRect(0,bot+22,W,H);ctx.fillStyle='#2b5a2f';ctx.fillRect(0,bot+22,W,6);}
+  // Rakete
+  ctx.fillStyle='#18243f';ctx.strokeStyle='#c8d2e4';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(cx,top-30);ctx.quadraticCurveTo(cx+rw/2,top,cx+rw/2,top+40);ctx.lineTo(cx+rw/2,bot);ctx.lineTo(cx-rw/2,bot);ctx.lineTo(cx-rw/2,top+40);ctx.quadraticCurveTo(cx-rw/2,top,cx,top-30);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx-rw/2,bot-40);ctx.lineTo(cx-rw/2-26,bot+18);ctx.lineTo(cx-rw/2,bot);ctx.moveTo(cx+rw/2,bot-40);ctx.lineTo(cx+rw/2+26,bot+18);ctx.lineTo(cx+rw/2,bot);ctx.stroke();
+  if(aS.mode==='space'){const fl=26+Math.sin(performance.now()/60)*6;const g2=ctx.createLinearGradient(0,bot,0,bot+fl+30);g2.addColorStop(0,'rgba(255,200,120,.95)');g2.addColorStop(1,'rgba(255,90,40,0)');
+    ctx.fillStyle=g2;ctx.beginPath();ctx.moveTo(cx-rw*0.32,bot);ctx.lineTo(cx,bot+fl+30);ctx.lineTo(cx+rw*0.32,bot);ctx.fill();
+    ctx.fillStyle='#ffc58f';ctx.font='600 14px Figtree,system-ui,sans-serif';ctx.textAlign='left';ctx.fillText('↑ beschleunigt mit '+aS.g+' g',cx+rw/2+34,top+20);}
+  else{ctx.fillStyle='#ffc58f';ctx.font='600 14px Figtree,system-ui,sans-serif';ctx.textAlign='left';ctx.fillText('↓ Schwerkraft '+aS.g+' g',cx+rw/2+34,top+20);}
+  // Pulse vom Heck zur Spitze
+  if(performance.now()-aS.lastR>900){aS.lastR=performance.now();aS.pulses.push(0);}
+  aS.pulses=aS.pulses.map(p=>p+dt/1.5).filter(p=>p<1);
+  const y0=bot-84,y1=top+64,lam1=Math.min(750,470*(1+r));
+  for(const p of aS.pulses)pulse(cx,y0-(y0-y1)*p,470+(lam1-470)*p,30,true);
+  const R=Math.min(40,rw*0.36);
+  clock(cx,top+56+R*0.2,R,tt,'#7fb0ff','Spitze',clockTxt(tt));
+  clock(cx,bot-76,R,tb,'#ffa94d','',clockTxt(tb));
+  ctx.textAlign='center';ctx.fillStyle='#e8eef8';ctx.font='600 15px Figtree,system-ui,sans-serif';ctx.fillText('Heck',cx,bot-76-R-10);
+  ctx.fillStyle='#b8c3d6';ctx.font='13px Figtree,system-ui,sans-serif';ctx.textAlign='right';ctx.fillText('Länge: '+lenA(k.L),cx-rw/2-34,(top+bot)/2);
+}
+
+// ================= 3 Bewegung =================
+const mS={beta:0.6,view:'A',mode:'pass',tA:0,tB:0,t:0,trailA:[],trailB:[],twin:{t:0,done:false}};
+const gam=b=>1/Math.sqrt(1-b*b);
+function mUI(){const b=mS.beta,g=gam(b);
+  $('mVv').textContent=nf(b,2)+' c ('+sig(b*C/1000,3)+' km/s)';$('mG').textContent=nf(g,3);
+  $('mT').textContent=nf(g,3)+' s';
+  const twin=mS.mode==='twin';$('mViewRow').style.display=twin?'none':'';
+  $('mL1').textContent=twin?'Reise 4,2 Lichtjahre hin und zurück':'1 Sekunde der bewegten Uhr dauert';
+  $('mT').textContent=twin?'':nf(g,3)+' s';
+  $('mNote').textContent=twin?'B fliegt zum Stern Proxima Centauri und zurück. Die Erde (A) bleibt. Beim Wiedersehen ist B jünger: Nur B hat beim Umkehren das Bezugssystem gewechselt.':
+   (mS.view==='A'?'Aus Sicht von A fliegt B, und B’s Uhr tickt langsamer.':'Aus Sicht von B fliegt A, und jetzt tickt A’s Uhr langsamer.')+' Beides stimmt. Wer „wirklich“ älter ist, lässt sich erst sagen, wenn sich beide wieder treffen.';}
+function lightClock(x,y,d,phase,col,lab,trail,vx){
+  // Spiegel
+  ctx.strokeStyle='#c8d2e4';ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x-26,y-d/2);ctx.lineTo(x+26,y-d/2);ctx.moveTo(x-26,y+d/2);ctx.lineTo(x+26,y+d/2);ctx.stroke();
+  ctx.strokeStyle='rgba(200,210,230,.25)';ctx.lineWidth=1;ctx.strokeRect(x-30,y-d/2-14,60,d+28);
+  const f=phase%1,py=y+d/2-d*(f<0.5?2*f:2-2*f);
+  // Spur
+  trail.push([x,py]);if(trail.length>160)trail.shift();
+  ctx.strokeStyle=col;ctx.globalAlpha=0.5;ctx.lineWidth=2;ctx.beginPath();trail.forEach(([tx,ty],i)=>i?ctx.lineTo(tx,ty):ctx.moveTo(tx,ty));ctx.stroke();ctx.globalAlpha=1;
+  const gl=ctx.createRadialGradient(x,py,0,x,py,12);gl.addColorStop(0,'#fff');gl.addColorStop(0.3,col);gl.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(x,py,12,0,6.2832);ctx.fill();
+  ctx.fillStyle='#e8eef8';ctx.font='600 16px Figtree,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(lab,x,y-d/2-22);
+}
+function mDraw(dt){
+  const b=mS.beta,g=gam(b);
+  if(mS.mode==='twin')return twinDraw(dt,b,g);
+  const d=Math.min(150,H*0.28),T0=1.2,c=2*d/T0;  // Eigen-Tick 1,2 s
+  mS.t+=dt;
+  const restA=mS.view==='A';
+  if(restA){mS.tA+=dt;mS.tB+=dt/g;}else{mS.tB+=dt;mS.tA+=dt/g;}
+  $('mA').textContent=Math.floor(mS.tA/T0);$('mB').textContent=Math.floor(mS.tB/T0);
+  const yA=H*0.3,yB=H*0.72,span=W+120;
+  let xA=W*0.3,xB=W*0.3;
+  const xm=((mS.t*b*c)%span)-60;
+  if(restA){xB=xm;}else{xA=xm;}
+  // Zeichnen: ruhende Uhr fest, bewegte wandert
+  if(Math.abs(xB-(mS._lxB??xB))>W)mS.trailB=[];if(Math.abs(xA-(mS._lxA??xA))>W)mS.trailA=[];mS._lxA=xA;mS._lxB=xB;
+  ctx.fillStyle='rgba(255,169,77,.08)';ctx.fillRect(0,yA-d/2-40,W,d+80);ctx.fillStyle='rgba(127,176,255,.08)';ctx.fillRect(0,yB-d/2-40,W,d+80);
+  const tk=n=>n+(n===1?' Tick':' Ticks');
+  lightClock(xA,yA,d,mS.tA/T0,'#ffa94d','A · '+tk(Math.floor(mS.tA/T0)),mS.trailA);
+  lightClock(xB,yB,d,mS.tB/T0,'#7fb0ff','B · '+tk(Math.floor(mS.tB/T0)),mS.trailB);
+  ctx.fillStyle='#b8c3d6';ctx.font='14px Figtree,system-ui,sans-serif';ctx.textAlign='left';
+  ctx.fillText(restA?'ruht':'fliegt mit '+nf(b,2)+' c →',16,yA+d/2+34);ctx.fillText(restA?'fliegt mit '+nf(b,2)+' c →':'ruht',16,yB+d/2+34);
+  ctx.textAlign='right';ctx.fillStyle='#e8eef8';ctx.font='600 15px Figtree,system-ui,sans-serif';ctx.fillText('Sicht von '+mS.view,W-16,26);
+}
+function twinDraw(dt,b,g){
+  const D=4.2,T=2*D/b,tw=mS.twin;if(!tw.done){tw.t+=dt*1.2;if(tw.t>=T){tw.t=T;tw.done=true;}}
+  const t=tw.t,x=t<T/2?b*t:Math.max(0,2*D-b*t),tauB=t/g;
+  $('mA').textContent=nf(t,2)+' Jahre';$('mB').textContent=nf(tauB,2)+' Jahre';
+  // obere Hälfte: Reise
+  const x0=70,x1=W*0.55,yR=H*0.22;
+  ctx.fillStyle='#2f6fd1';ctx.beginPath();ctx.arc(x0,yR,20,0,6.2832);ctx.fill();
+  ctx.fillStyle='#ffdf80';ctx.beginPath();ctx.arc(x1,yR,9,0,6.2832);ctx.fill();
+  ctx.fillStyle='#b8c3d6';ctx.font='13px Figtree,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('Erde (A)',x0,yR+40);ctx.fillText('Proxima Centauri, 4,2 Lj',x1,yR+30);
+  const sx=x0+(x1-x0)*x/D;ctx.fillStyle='#7fb0ff';ctx.beginPath();ctx.moveTo(sx+(t<T/2?14:-14),yR-34);ctx.lineTo(sx-(t<T/2?10:-10),yR-42);ctx.lineTo(sx-(t<T/2?10:-10),yR-26);ctx.fill();
+  ctx.fillText('B',sx,yR-50);
+  // Uhren
+  const R=Math.min(44,H*0.08);
+  clock(W*0.2,H*0.55,R,t*YEAR/400,'#ffa94d','A bleibt',nf(t,2)+' Jahre');
+  clock(W*0.42,H*0.55,R,tauB*YEAR/400,'#7fb0ff','B reist',nf(tauB,2)+' Jahre');
+  // Raumzeit-Diagramm
+  const dx=W*0.62,dw=W*0.34,dy=H*0.92,dh=H*0.84,Tm=Math.max(T,1),sx2=v=>dx+dw*v/(2*D)*1.6,sy2=v=>dy-dh*v/Tm;
+  ctx.strokeStyle='rgba(140,170,220,.3)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(dx,dy);ctx.lineTo(dx+dw,dy);ctx.moveTo(dx,dy);ctx.lineTo(dx,dy-dh);ctx.stroke();
+  ctx.fillStyle='#8a97ad';ctx.textAlign='left';ctx.fillText('Ort →',dx+dw-40,dy+16);ctx.save();ctx.translate(dx-8,dy-dh/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText('Zeit auf der Erde →',0,0);ctx.restore();
+  ctx.strokeStyle='#ffa94d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx2(0),sy2(0));ctx.lineTo(sx2(0),sy2(t));ctx.stroke();
+  ctx.strokeStyle='#7fb0ff';ctx.beginPath();ctx.moveTo(sx2(0),sy2(0));if(t<T/2)ctx.lineTo(sx2(b*t),sy2(t));else{ctx.lineTo(sx2(D),sy2(T/2));ctx.lineTo(sx2(x),sy2(t));}ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.18)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(sx2(0),sy2(0));ctx.lineTo(sx2(Math.min(2*D/1.6,Tm)),sy2(Math.min(2*D/1.6,Tm)));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#8a97ad';ctx.fillText('Licht',sx2(1.2)+6,sy2(1.2));
+  if(tw.done){ctx.fillStyle='#ffc58f';ctx.font='600 17px Figtree,system-ui,sans-serif';ctx.textAlign='left';
+    ctx.fillText(`Wiedersehen: A ist ${nf(T,2)} Jahre älter geworden, B nur ${nf(T/g,2)}.`,16,H*0.82);
+    ctx.fillText(`B ist um ${nf(T-T/g,2)} Jahre jünger.`,16,H*0.82+24);}
+}
+
+// ================= 4 GPS =================
+const sS={h:20200,cor:false,days:0,phi:0,earthRot:0};
+function sCalc(h){const r=RE+h*1000,v=Math.sqrt(GME/r),b2=v*v/(C*C),rsE=2*GME/(C*C);
+  const sr=-oneMinusSqrt1m(b2),x1=rsE/RE,x2=rsE/r,p=(x1-x2)/(1-x1),gr=sqrt1pMinus1(p),tot=(1+sr)*(1+gr)-1;
+  return {r,v,sr,gr,tot,T:2*Math.PI*Math.sqrt(r*r*r/GME)};}
+const hBal=(()=>{let lo=10,hi=20000;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(sCalc(m).tot<0)lo=m;else hi=m;}return (lo+hi)/2;})();
+const hFromU=u=>200*Math.pow(40000/200,u/1000),uFromH=h=>Math.log(h/200)/Math.log(200)*1000;
+function us(x){return (x>=0?'+':'−')+nf(Math.abs(x*DAY*1e6),1)+' µs';}
+function sUI(){const k=sCalc(sS.h);
+  $('sHv').textContent=nf(sS.h,0)+' km';$('sV').textContent=nf(k.v/1000,2)+' km/s';
+  const Th=k.T/3600;$('sT').textContent=Math.floor(Th)+' h '+Math.round((Th%1)*60)+' min';
+  $('sSR').textContent=us(k.sr);$('sGR').textContent=us(k.gr);$('sSum').textContent=us(k.tot);
+  $('sErr').textContent=nf(Math.abs(k.tot*DAY*C)/1000,1)+' km pro Tag';
+  $('sF').textContent=(10.23*(1-k.tot)).toLocaleString('de-DE',{minimumFractionDigits:11,maximumFractionDigits:11})+' MHz';
+  $('sNote').textContent=Math.abs(sS.h-20200)<1?'Das sind die Werte der echten GPS-Satelliten.':sS.h<hBal?'In dieser Höhe überwiegt die Bewegung: Die Uhren an Bord gehen nach.':'In dieser Höhe überwiegt die geringere Schwerkraft: Die Uhren an Bord gehen vor.';
+  for(const bt of document.querySelectorAll('[data-h]'))bt.classList.toggle('on',(bt.dataset.h==='x'?Math.abs(sS.h-hBal)<2:Math.abs(+bt.dataset.h-sS.h)<1));}
+function sDraw(dt){
+  const k=sCalc(sS.h);sS.days+=dt*(1/4);sS.phi+=dt*2*Math.PI/(k.T/3600)*0.5;
+  const re=Math.min(H*0.13,W*0.1),ex=W*0.32,ey=H*0.5,sc=re/RE,ro=Math.min(k.r*sc,Math.min(W*0.3,H*0.44));
+  const rr=Math.max(ro,re+10);
+  ctx.strokeStyle='rgba(127,176,255,.35)';ctx.setLineDash([5,6]);ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(ex,ey,rr,0,6.2832);ctx.stroke();ctx.setLineDash([]);
+  const gr=ctx.createRadialGradient(ex-re*0.3,ey-re*0.4,re*0.1,ex,ey,re);gr.addColorStop(0,'#5fa8ff');gr.addColorStop(1,'#163e7a');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(ex,ey,re,0,6.2832);ctx.fill();
+  const sx=ex+rr*Math.cos(sS.phi),sy=ey+rr*Math.sin(sS.phi);
+  ctx.fillStyle='#e8eef8';ctx.fillRect(sx-4,sy-4,8,8);ctx.fillStyle='#7fb0ff';ctx.fillRect(sx-14,sy-2,8,4);ctx.fillRect(sx+6,sy-2,8,4);
+  ctx.fillStyle='#b8c3d6';ctx.font='13px Figtree,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('Satellit',sx,sy-12);
+  if(k.r*sc>Math.min(W*0.3,H*0.44)){ctx.fillText('(Bahn verkleinert gezeichnet)',ex,ey+rr+20);}
+  // Balken
+  const bx=W*0.66,bw=Math.min(70,W*0.07),bz=H*0.5,scale=(H*0.36)/50; // 50 µs voll
+  const bar=(i,val,col,lab)=>{const x=bx+i*(bw+22),v=val*DAY*1e6,h=v*scale;ctx.fillStyle=col;ctx.fillRect(x,bz-Math.max(h,0),bw,Math.abs(h));
+    ctx.fillStyle='#e8eef8';ctx.font='600 14px Figtree,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText((v>=0?'+':'−')+nf(Math.abs(v),1),x+bw/2,v>=0?bz-h-8:bz-h+18);
+    ctx.fillStyle='#b8c3d6';ctx.font='13px Figtree,system-ui,sans-serif';lab.split('\n').forEach((l,j)=>ctx.fillText(l,x+bw/2,bz+(v<0?-h:0)+38+j*16));};
+  ctx.strokeStyle='rgba(232,238,248,.4)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(bx-10,bz);ctx.lineTo(bx+3*(bw+22),bz);ctx.stroke();
+  bar(0,k.sr,'#ff8f8f','Bewegung\n(speziell)');bar(1,k.gr,'#7fb0ff','Höhe\n(allgemein)');bar(2,k.tot,'#ffa94d','zusammen');
+  ctx.fillStyle='#8a97ad';ctx.textAlign='left';ctx.fillText('µs pro Tag, gegenüber einer Uhr am Boden',bx-10,bz-H*0.38-8);
+  // Ortungsfehler
+  const err=sS.cor?0:Math.abs(k.tot)*sS.days*DAY*C/1000;
+  ctx.fillStyle=sS.cor?'#b8f28b':'#ffc58f';ctx.font='600 16px Figtree,system-ui,sans-serif';ctx.textAlign='left';
+  ctx.fillText(sS.cor?'Korrektur an: Ortung stimmt.':`Nach ${nf(sS.days,1)} Tagen ohne Korrektur: Fehler ${nf(err,0)} km`,16,26);
+}
+
+// ---------- Tabs, Bedienung ----------
+const TAB={grav:{ui:gUI,draw:gDraw},acc:{ui:aUI,draw:aDraw},mov:{ui:mUI,draw:mDraw},gps:{ui:sUI,draw:sDraw}};
+let tab='grav';
+function setTab(t){tab=t;for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.t===t);
+  for(const s of $('side').children)s.classList.toggle('on',s.dataset.t===t);TAB[t].ui();
+  try{history.replaceState(null,'','#'+t);}catch(e){} resize();}
+$('tabs').addEventListener('click',e=>{const t=e.target.dataset.t;if(t)setTab(t);});
+function seg(id,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!$(id).contains(b))return;for(const x of $(id).children)x.classList.toggle('on',x===b);fn(b.dataset);});}
+seg('gBody',d=>{gS.b=+d.b;gS.t=0;gS.pulses=[];gUI();});
+$('gH').addEventListener('input',e=>{gS.u=+e.target.value;gUI();});
+seg('gSp',d=>{gS.sp=+d.s;});$('gReset').onclick=()=>{gS.t=0;};
+seg('aMode',d=>{aS.mode=d.m;aUI();});
+$('aG').addEventListener('input',e=>{aS.g=+e.target.value;aUI();});$('aL').addEventListener('input',e=>{aS.u=+e.target.value;aUI();});
+const setAL=(g,L)=>{aS.g=g;$('aG').value=g;const Lmax=0.95*C*C/(g*9.80665);aS.u=Math.round(Math.log(L/10)/Math.log(Lmax/10)*1000);$('aL').value=aS.u;aS.t=0;aUI();};
+$('aP1').onclick=()=>setAL(1,100);$('aP2').onclick=()=>setAL(1,0.5*LY);
+seg('aSp',d=>{aS.sp=+d.s;});$('aReset').onclick=()=>{aS.t=0;};
+seg('mMode',d=>{mS.mode=d.m;mS.twin={t:0,done:false};mUI();$('mRowA').firstChild.textContent=d.m==='twin'?'Alter A':'Ticks Uhr A';$('mRowB').firstChild.textContent=d.m==='twin'?'Alter B':'Ticks Uhr B';});
+$('mV').addEventListener('input',e=>{mS.beta=Math.max(0.01,+e.target.value/1000);mS.twin={t:0,done:false};mUI();});
+seg('mView',d=>{mS.view=d.v;mS.tA=0;mS.tB=0;mS.t=0;mS.trailA=[];mS.trailB=[];mUI();});
+$('mReset').onclick=()=>{mS.tA=0;mS.tB=0;mS.t=0;mS.trailA=[];mS.trailB=[];mS.twin={t:0,done:false};};
+$('sH').addEventListener('input',e=>{sS.h=Math.round(hFromU(+e.target.value));sS.days=0;sUI();});
+for(const bt of document.querySelectorAll('[data-h]'))bt.onclick=()=>{sS.h=bt.dataset.h==='x'?Math.round(hBal):+bt.dataset.h;$('sH').value=uFromH(sS.h);sS.days=0;sUI();};
+$('sH').value=uFromH(20200);
+$('sCor').onclick=()=>{sS.cor=!sS.cor;$('sCor').textContent='Korrektur: '+(sS.cor?'an':'aus');$('sCor').classList.toggle('on',sS.cor);sS.days=0;};
+for(const b of document.querySelectorAll('.info-b'))b.onclick=()=>{$('infoT').innerHTML=$('i-'+b.dataset.i).innerHTML;$('info').style.display='flex';};
+$('iclose').onclick=()=>{$('info').style.display='none';};$('info').addEventListener('click',e=>{if(e.target.id==='info')$('info').style.display='none';});
+
+const h0=location.hash.slice(1);setTab(TAB[h0]?h0:'grav');
+let tp=performance.now();
+function frame(t){const dt=Math.min(0.05,(t-tp)/1000);tp=t;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04060c';ctx.fillRect(0,0,W,H);
+  TAB[tab].draw(dt);requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

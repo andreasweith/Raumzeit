@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Raumzeit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#04060c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Raumzeit</title>
+<link rel="stylesheet" href="css/raumzeit.css">
+</head>
+<body>
+<main id="start">
+  <div class="st-in">
+    <h1>Raumzeit</h1>
+    <p class="st-sub">Schwerkraft, Licht und Zeit sichtbar machen. Wähle einen Bereich.</p>
+    <div class="st-grid">
+      <a class="st-card" href="schwarzes-loch.html">
+        <svg viewBox="0 0 200 120" aria-hidden="true"><g fill="none" stroke="#5aa0ff" stroke-width="1.2" opacity=".8">
+          <path d="M10 20 Q100 52 190 20"/><path d="M10 45 Q100 70 190 45"/><path d="M10 75 Q100 50 190 75"/><path d="M10 100 Q100 68 190 100"/>
+          <path d="M30 10 Q85 60 30 110"/><path d="M65 10 Q95 60 65 110"/><path d="M135 10 Q105 60 135 110"/><path d="M170 10 Q115 60 170 110"/></g>
+          <circle cx="100" cy="60" r="16" fill="#000" stroke="#ff9a3c" stroke-width="2.5"/></svg>
+        <b>Gekrümmte Raumzeit</b><span>Schwarzes Loch, Raumgitter, Licht und Laser</span>
+      </a>
+      <a class="st-card" href="dunkle-materie.html">
+        <svg viewBox="0 0 200 120" aria-hidden="true"><g id="stdots"></g>
+          <ellipse cx="100" cy="60" rx="70" ry="22" fill="none" stroke="#a9c4ff" stroke-width="1" opacity=".5"/>
+          <path d="M100 60 m-55 0 q30 -26 55 0 q25 26 55 0" fill="none" stroke="#cfe0ff" stroke-width="2" opacity=".8"/>
+          <circle cx="100" cy="60" r="6" fill="#ffe3b0"/></svg>
+        <b>Dunkle Materie</b><span>Wie sich Sterne in einer Galaxie bewegen</span>
+      </a>
+      <a class="st-card" href="relativitaet.html">
+        <svg viewBox="0 0 200 120" aria-hidden="true">
+          <path d="M0 112 Q100 84 200 112 L200 120 L0 120Z" fill="#1d3b6b"/>
+          <g fill="none" stroke-width="2.4"><circle cx="62" cy="80" r="20" stroke="#ffa94d"/><circle cx="140" cy="38" r="20" stroke="#7fb0ff"/></g>
+          <g stroke-linecap="round" stroke-width="2.4"><path d="M62 80 L62 66" stroke="#ffa94d"/><path d="M62 80 L72 84" stroke="#ffa94d"/><path d="M140 38 L140 24" stroke="#7fb0ff"/><path d="M140 38 L154 34" stroke="#7fb0ff"/></g>
+          <path d="M84 70 q8 -6 4 -12 q-4 -6 4 -12 q8 -6 4 -12" fill="none" stroke="#e8eef8" stroke-width="1.4" opacity=".7"/></svg>
+        <b>Relativität</b><span>Zeitdehnung durch Schwerkraft, Beschleunigung und Bewegung, GPS</span>
+      </a>
+      <a class="st-card" href="gravitationswellen.html">
+        <svg viewBox="0 0 200 120" aria-hidden="true"><g fill="none" stroke="#5aa0ff" stroke-width="1.3">
+          <ellipse cx="100" cy="60" rx="30" ry="18" opacity=".9"/><ellipse cx="100" cy="60" rx="52" ry="31" opacity=".6"/><ellipse cx="100" cy="60" rx="76" ry="45" opacity=".35"/><ellipse cx="100" cy="60" rx="98" ry="58" opacity=".18"/></g>
+          <circle cx="90" cy="60" r="7" fill="#000" stroke="#ff9a3c" stroke-width="2"/><circle cx="110" cy="60" r="7" fill="#000" stroke="#ff9a3c" stroke-width="2"/>
+          <path d="M20 106 q10 -6 20 0 t20 0 t18 0 t16 0 t13 0 t10 0 t8 0 t7 0" fill="none" stroke="#ffa94d" stroke-width="1.6"/></svg>
+        <b>Gravitationswellen</b><span>Wenn schwarze Löcher verschmelzen: Stauchen, Dehnen und der Chirp</span>
+      </a>
+    </div>
+    <p class="st-foot">Für Unterricht mit Beamer und iPad. Über „Teilen → Zum Home-Bildschirm“ wird Raumzeit zur App.</p>
+  </div>
+</main>
+<script>
+{let s='';for(let i=0;i<90;i++){const a=Math.random()*6.283,r=Math.pow(Math.random(),0.7)*68;s+=`<circle cx="${(100+r*Math.cos(a)).toFixed(1)}" cy="${(60+r*Math.sin(a)*0.32).toFixed(1)}" r="0.9" fill="#cfe0ff" opacity="${(0.3+Math.random()*0.6).toFixed(2)}"/>`;}
+ for(let i=0;i<70;i++){const a=Math.random()*6.283,r=Math.pow(Math.random(),0.5)*95;s+=`<circle cx="${(100+r*Math.cos(a)).toFixed(1)}" cy="${(60+r*Math.sin(a)*0.6).toFixed(1)}" r="0.8" fill="#8d96a6" opacity=".45"/>`;}
+ document.getElementById('stdots').innerHTML=s;}
+</script>
+</body>
+</html>

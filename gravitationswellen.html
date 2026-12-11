@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Raumzeit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#04060c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Raumzeit · Gravitationswellen</title>
+<link rel="stylesheet" href="css/raumzeit.css">
+</head>
+<body>
+<div class="page">
+  <a class="back" href="index.html" aria-label="Zurück zur Übersicht">‹</a>
+  <header class="topbar">
+    <h1>Gravitationswellen</h1>
+    <nav class="tabs" id="tabs">
+      <button data-t="merge" class="on">1 · Verschmelzung</button>
+      <button data-t="ring">2 · Stauchen und Dehnen</button>
+      <button data-t="ligo">3 · Detektor</button>
+    </nav>
+  </header>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <aside class="side" id="side">
+    <section data-t="merge" class="on">
+      <h2 id="mH">Zwei schwarze Löcher verschmelzen</h2>
+      <p>Zwei schwarze Löcher umkreisen sich. Dabei schütteln sie die Raumzeit, und Wellen laufen mit Lichtgeschwindigkeit nach außen. Die Wellen tragen Energie fort, deshalb rücken die beiden näher zusammen, kreisen schneller und verschmelzen schließlich.</p>
+      <div class="row"><div class="lab"><span>Ereignis</span></div>
+        <div class="seg" id="ev" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr))"><button data-e="0" class="on">GW150914</button><button data-e="1">Neutronen&shy;sterne</button><button data-e="2">schwer</button></div></div>
+      <p class="note" id="evTxt"></p>
+      <div class="row grid2"><button id="play" class="big">▶ Abspielen</button><button id="restart">Von vorn</button></div>
+      <table class="nums">
+        <tr><td>Abstand der beiden</td><td id="mSep"></td></tr>
+        <tr><td>Umläufe pro Sekunde</td><td id="mOrb"></td></tr>
+        <tr><td>Frequenz der Welle</td><td id="mF"></td></tr>
+        <tr><td>Zeit bis zur Verschmelzung</td><td id="mTau"></td></tr>
+      </table>
+      <div class="lab"><span>Chirp anhören</span></div>
+      <div class="row grid2"><button id="sndO">Original</button><button id="sndS">4× gedehnt</button></div>
+      <p class="note" id="sndNote"></p>
+      <div class="row grid2"><button id="gridB" class="on">Gitter</button><button class="info-b" data-i="merge">Mehr dazu</button></div>
+    </section>
+
+    <section data-t="ring">
+      <h2>Die Welle staucht und dehnt den Raum</h2>
+      <p>Ein Ring aus frei schwebenden Teilchen. Läuft eine Gravitationswelle durch, wird der Raum in einer Richtung gedehnt und quer dazu gestaucht, im Wechsel. Die Welle ist quer: In ihrer Laufrichtung passiert nichts.</p>
+      <div class="row"><div class="lab"><span>Blick</span></div>
+        <div class="seg" id="rView"><button data-v="front" class="on">Welle kommt auf dich zu</button><button data-v="side">Welle läuft vorbei</button></div></div>
+      <div class="row"><div class="lab"><span>Polarisation</span></div>
+        <div class="seg" id="rPol"><button data-p="plus" class="on">+ (plus)</button><button data-p="cross">× (kreuz)</button></div></div>
+      <div class="row"><div class="lab"><span>Stärke (übertrieben)</span><b id="rAv"></b></div><input type="range" id="rA" min="2" max="45" value="25"></div>
+      <div class="row"><div class="lab"><span>Tempo</span><b id="rFv"></b></div><input type="range" id="rF" min="1" max="20" value="5"></div>
+      <p class="note">In Wirklichkeit ist die Stärke etwa 10⁻²¹. Ein Ring so groß wie die Erde würde um weniger als einen Atomkern-Durchmesser verformt.</p>
+      <div class="row"><button class="info-b" data-i="ring" style="width:100%">Mehr dazu</button></div>
+    </section>
+
+    <section data-t="ligo">
+      <h2>So misst man sie: LIGO</h2>
+      <p>Ein Laserstrahl wird geteilt und läuft durch zwei 4 km lange, senkrechte Arme. Am Ende spiegelt er zurück. Normal löschen sich die beiden Strahlen am Detektor aus. Dehnt die Welle einen Arm und staucht den anderen, passen sie nicht mehr zusammen, und es kommt Licht an.</p>
+      <div class="row grid2"><button id="lPlay" class="big">▶ Signal abspielen</button><button id="lSnd">Mit Ton</button></div>
+      <p class="note">Das Bild läuft in starker Zeitlupe. Der Ton ist das Signal 4× gedehnt. Das Ereignis wählst du im Teil „Verschmelzung“.</p>
+      <div class="row"><div class="lab"><span>Armlängen-Änderung (übertrieben)</span><b id="lAv"></b></div><input type="range" id="lA" min="0" max="100" value="60"></div>
+      <table class="nums">
+        <tr><td>Armlänge</td><td>4 km</td></tr>
+        <tr><td>Stärke bei GW150914</td><td>1 · 10⁻²¹</td></tr>
+        <tr><td>Längenänderung</td><td>4 · 10⁻¹⁸ m</td></tr>
+        <tr><td colspan="2" class="note" style="padding-top:2px">etwa ein Vierhundertstel eines Protondurchmessers</td></tr>
+        <tr><td>Erste Messung</td><td>14. 9. 2015</td></tr>
+      </table>
+      <div class="row"><button class="info-b" data-i="ligo" style="width:100%">Mehr dazu</button></div>
+    </section>
+  </aside>
+</div>
+<div id="info"><div class="card"><div id="infoT"></div><button id="iclose" style="margin-top:8px">Schließen</button></div></div>
+
+<template id="i-merge"><h2>Was man sieht</h2>
+<p><b>Die Welle:</b> Das Gitter zeigt die Ebene, in der die beiden schwarzen Löcher kreisen, von oben. Die Spiralarme sind die Wellenberge, die nach außen laufen. Eine Gravitationswelle hat die doppelte Frequenz der Umlaufbewegung, denn nach einem halben Umlauf sieht das Paar wieder gleich aus. Die Stärke ist für das Auge millionenfach übertrieben.</p>
+<p><b>Der Chirp:</b> Je näher sich die beiden kommen, desto schneller kreisen sie und desto stärker strahlen sie. Frequenz und Lautstärke steigen immer schneller an, bis es nach der Verschmelzung abrupt still wird. Englisch „chirp“ heißt Zirpen. Die Rechnung folgt der Formel f ∝ (Zeit bis zur Verschmelzung)^(−3/8). Kurz vor der Verschmelzung und im Nachschwingen ist das nur eine Näherung.</p>
+<p><b>GW150914:</b> Am 14. September 2015 maß LIGO zum ersten Mal eine Gravitationswelle. Zwei schwarze Löcher mit etwa 36 und 29 Sonnenmassen verschmolzen in 1,3 Milliarden Lichtjahren Entfernung zu einem mit 62 Sonnenmassen. Drei Sonnenmassen wurden in 0,2 Sekunden als Gravitationswellen abgestrahlt. 2017 gab es dafür den Physik-Nobelpreis.</p>
+<p><b>Neutronensterne (GW170817):</b> Leichtere Körper kreisen länger und schneller, der Chirp dauerte rund eine Minute im Messbereich. Bei der Verschmelzung entstand eine Kilonova, die auch mit Teleskopen gesehen wurde. Dabei werden schwere Elemente wie Gold erbrütet.</p></template>
+<template id="i-ring"><h2>Stauchen und Dehnen</h2>
+<p>Eine Gravitationswelle ist keine Welle <i>im</i> Raum, sondern eine Welle <i>des</i> Raumes: Abstände selbst werden größer und kleiner. Frei schwebende Teilchen bleiben dabei an ihren Plätzen. Was sich ändert, ist der Abstand zwischen ihnen.</p>
+<p>Es gibt zwei Polarisationen, „+“ und „×“. Sie sind um 45° gegeneinander gedreht. Eine elektromagnetische Welle hat dagegen zwei Polarisationen, die um 90° gedreht sind. Das kommt daher, dass die Gravitation von einem Feld mit „Spin 2“ getragen wird.</p>
+<p>Die Welle ist quer: In ihrer Laufrichtung wird nichts gestaucht oder gedehnt. Das zeigt die Ansicht „Welle läuft vorbei“: Die Ringe stehen quer zur Laufrichtung, und jeder kommt etwas später dran.</p></template>
+<template id="i-ligo"><h2>Der Detektor</h2>
+<p>LIGO ist ein Michelson-Interferometer. Ein Strahlteiler schickt das Laserlicht in zwei senkrechte Arme. Am Ende hängen Spiegel an Pendeln, die sich frei bewegen können. Die beiden zurückkehrenden Strahlen überlagern sich so, dass sie sich am Detektor genau auslöschen.</p>
+<p>Dehnt eine Gravitationswelle den einen Arm und staucht den anderen, ändern sich die Laufwege. Die Auslöschung ist nicht mehr vollständig, und der Detektor sieht Licht im Takt der Welle.</p>
+<p>Die Änderung ist unvorstellbar klein: 4 km mal 10⁻²¹ sind 4 · 10⁻¹⁸ m. Damit man das messen kann, läuft das Licht in jedem Arm etwa 300-mal hin und her, die Spiegel sind 40 kg schwer und hängen in einer Vakuumröhre, und alle Erschütterungen werden aufwändig abgeschirmt.</p>
+<p>Es gibt zwei LIGO-Anlagen in den USA, 3000 km voneinander entfernt. Das Signal von GW150914 kam in Livingston 7 Millisekunden früher an als in Hanford. Daraus und aus Virgo in Italien und KAGRA in Japan bestimmt man, woher die Welle kam.</p></template>
+
+<script>
+{
+'use strict';
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,dpr=1;
+function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+addEventListener('resize',resize);
+const nf=(v,d)=>v.toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
+function sig(v,n){if(v===0)return '0';const e=Math.floor(Math.log10(Math.abs(v))),d=Math.max(0,n-1-e);return nf(v,Math.min(d,9));}
+const TSUN=4.925491e-6; // G·M☉/c³ in s
+
+// ---------- Chirp-Modell (Newton-Näherung, gleiche Gesetze für alle Ereignisse) ----------
+const EVENTS=[
+ {n:'GW150914',m1:36,m2:29,txt:'Zwei schwarze Löcher, 36 und 29 Sonnenmassen, 1,3 Milliarden Lichtjahre entfernt. Die erste gemessene Gravitationswelle (14. 9. 2015).',fin:'Ein schwarzes Loch mit 62 Sonnenmassen. 3 Sonnenmassen wurden als Gravitationswellen abgestrahlt.'},
+ {n:'GW170817',m1:1.46,m2:1.27,txt:'Zwei Neutronensterne, je etwa 1,4 Sonnenmassen, 130 Millionen Lichtjahre entfernt (17. 8. 2017). Sie kreisen viel schneller, der Chirp ist höher und länger.',fin:'Verschmolzen. Eine Kilonova leuchtet auf, dabei entstehen schwere Elemente wie Gold und Platin.'},
+ {n:'schwer',m1:60,m2:60,txt:'Zwei besonders schwere schwarze Löcher mit je 60 Sonnenmassen. Der Chirp ist tiefer und kürzer.',fin:'Ein schwarzes Loch mit etwa 114 Sonnenmassen.'}];
+let EV,MOD;
+function model(e){
+  const Mt=e.m1+e.m2,Mc=Math.pow(e.m1*e.m2,0.6)/Math.pow(Mt,0.2),tM=Mc*TSUN;
+  const fOf=tau=>(1/Math.PI)*Math.pow(5/256,3/8)*Math.pow(tM,-5/8)*Math.pow(tau,-3/8);
+  const tauOf=f=>5/256*Math.pow(Math.PI*f,-8/3)*Math.pow(tM,-5/3);
+  const phOf=tau=>-2*Math.pow(tau/(5*tM),5/8);
+  const fIsco=1/(Math.pow(6,1.5)*Math.PI*Mt*TSUN),fPk=Math.min(3.7*fIsco,2500),tauPk=tauOf(fPk),fSt=0.35*fIsco,tauSt=tauOf(fSt);
+  const td=0.004*Mt/65;
+  return {Mt,Mc,fOf,tauOf,phOf,fIsco,fPk,tauPk,fSt,tauSt,td};
+}
+// Zustand der Verschmelzung (reale Zeit tau bis zum Maximum, sichtbar verlangsamt)
+const mg={run:false,tau:0,after:0,hist:[],tv:0,grid:true,done:false,trail:[]};
+let kappa=1,tau0=0.01;
+function setEvent(i){EV=EVENTS[i];MOD=model(EV);tau0=0.01*MOD.Mt/65;kappa=Math.log((MOD.tauSt+tau0)/(MOD.tauPk+tau0))/12;
+  $('evTxt').textContent=EV.txt;
+  const ns=EV.n==='GW170817';$('mH').textContent=ns?'Zwei Neutronensterne verschmelzen':'Zwei schwarze Löcher verschmelzen';
+  $('sndNote').textContent=ns?'„Original“ sind die letzten 2,5 Sekunden mit der echten Frequenz, sie steigt bis über 1 000 Hz. „Gedehnt“ ist viermal langsamer.':'„Original“ ist die echte Frequenz, etwa 20 bis 300 Hz, also tief und nur 1 Sekunde lang. „Gedehnt“ ist viermal langsamer und zwei Oktaven höher, damit man den Anstieg gut hört.';
+  restart();}
+function restart(){mg.tau=MOD.tauSt;mg.after=0;mg.hist=[];mg.tv=0;mg.done=false;mg.trail=[];}
+// Signal zur realen Zeit: h(tau) mit Phase, Amplitude ∝ f^(2/3); danach Nachschwingen
+function sigAt(tau,after){const M=MOD;
+  if(after<=0){const f=M.fOf(Math.max(tau,M.tauPk)),A=Math.pow(f/M.fPk,2/3);return {f,A,ph:M.phOf(Math.max(tau,M.tauPk))};}
+  const f=M.fPk*1.05,A=Math.exp(-after/M.td);return {f,A,ph:M.phOf(M.tauPk)+2*Math.PI*f*after};}
+function stepMerge(dt){
+  if(!mg.run||mg.done)return;
+  mg.tv+=dt;
+  if(mg.tau>MOD.tauPk){mg.tau-=kappa*(mg.tau+tau0)*dt;if(mg.tau<MOD.tauPk)mg.tau=MOD.tauPk;}
+  else{mg.after+=kappa*(MOD.tauPk+tau0)*dt*0.6;if(mg.after>8*MOD.td){mg.done=true;}}
+  const s=sigAt(mg.tau,mg.after);mg.hist.push([mg.tv,s.ph,s.A]);if(mg.hist.length>4000)mg.hist.shift();
+}
+function histAt(t){const h=mg.hist;if(!h.length||t<h[0][0])return null;let lo=0,hi=h.length-1;if(t>=h[hi][0])return h[hi];
+  while(hi-lo>1){const m=(lo+hi)>>1;if(h[m][0]<=t)lo=m;else hi=m;}const a=h[lo],b=h[hi],w=(t-a[0])/(b[0]-a[0]||1);return [t,a[1]+(b[1]-a[1])*w,a[2]+(b[2]-a[2])*w];}
+function chirpPlot(x0,y0,w,h,curT){ // ganzes Signal über reale Zeit, Marker bei aktuellem Punkt
+  const M=MOD,T0=M.tauSt,Tend=8*M.td,n=900;
+  ctx.fillStyle='rgba(12,17,30,.85)';ctx.fillRect(x0,y0,w,h);ctx.strokeStyle='rgba(140,170,220,.25)';ctx.strokeRect(x0+0.5,y0+0.5,w-1,h-1);
+  const X=t=>x0+8+(w-16)*(t+T0)/(T0+Tend);
+  ctx.strokeStyle='#ffa94d';ctx.lineWidth=1.4;ctx.beginPath();
+  for(let i=0;i<=n*4;i++){const t=-T0+(T0+Tend)*i/(n*4);const s=t<-M.tauPk?sigAt(-t,0):sigAt(M.tauPk,t+M.tauPk);const y=y0+h/2-s.A*Math.cos(s.ph)*(h*0.42);i?ctx.lineTo(X(t),y):ctx.moveTo(X(t),y);}
+  ctx.stroke();
+  if(curT!==null){ctx.strokeStyle='#e8eef8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X(curT),y0+4);ctx.lineTo(X(curT),y0+h-4);ctx.stroke();}
+  ctx.fillStyle='#8a97ad';ctx.font='12px Figtree,system-ui,sans-serif';ctx.textAlign='left';ctx.fillText('Signal h(t), die letzten '+sig(T0,2)+' s vor der Verschmelzung',x0+10,y0+15);
+}
+function drawBH(x,y,r){ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();ctx.strokeStyle='#ff9a3c';ctx.lineWidth=2.5;ctx.stroke();
+  const g=ctx.createRadialGradient(x,y,r,x,y,r*2.2);g.addColorStop(0,'rgba(255,154,60,.35)');g.addColorStop(1,'rgba(255,154,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2.2,0,6.2832);ctx.fill();}
+function drawNS(x,y,r){const g=ctx.createRadialGradient(x,y,0,x,y,r*2);g.addColorStop(0,'#fff');g.addColorStop(0.4,'#b8c8ff');g.addColorStop(1,'rgba(120,140,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2,0,6.2832);ctx.fill();}
+function mergeDraw(dt){
+  stepMerge(dt);
+  const cx=W/2,cy=(H-110)/2+10,S=Math.min(W,H-110),M=MOD,s=sigAt(mg.tau,mg.after);
+  const a0=S*0.2,fNow=mg.after>0?M.fPk:M.fOf(mg.tau),aV=Math.max(a0*Math.pow(fNow/M.fSt,-2/3),0),aPk=a0*Math.pow(M.fPk/M.fSt,-2/3);
+  const orbPh=s.ph/2,cv2=S*0.55;
+  // Gitter mit Welle (verzögert: t - r/c)
+  if(mg.grid){
+    const sp=Math.max(20,S/24),K=S*0.085,nx=Math.ceil(W/sp)+2,ny=Math.ceil(H/sp)+2;
+    ctx.strokeStyle='rgba(90,160,255,.45)';ctx.lineWidth=1;
+    const disp=(x,y)=>{const dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy);if(r<1)return [x,y];const hs=histAt(mg.tv-r/cv2);if(!hs)return [x,y];
+      const th=Math.atan2(dy,dx),amp=Math.pow(hs[2],0.55)*K*Math.cos(2*th-hs[1])*Math.min(1,r/(aPk*3+20))/Math.sqrt(1+r/(S*0.25));
+      return [x-dy/r*amp,y+dx/r*amp];};
+    for(let i=0;i<nx;i++){const x=(i-1)*sp+((cx%sp));ctx.beginPath();for(let j=0;j<=60;j++){const y=-sp+(H+2*sp)*j/60;const p=disp(x,y);j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}ctx.stroke();}
+    for(let j=0;j<ny;j++){const y=(j-1)*sp+((cy%sp));ctx.beginPath();for(let i=0;i<=80;i++){const x=-sp+(W+2*sp)*i/80;const p=disp(x,y);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}ctx.stroke();}
+  }
+  // Körper
+  const q=EV.m2/EV.m1,r1=aV*q/(1+q),r2=aV/(1+q),ns=EV.n==='GW170817';
+  const rb=Math.max(6,aPk*0.48);
+  if(mg.after<=0){
+    const x1=cx+r1*Math.cos(orbPh),y1=cy+r1*Math.sin(orbPh),x2=cx-r2*Math.cos(orbPh),y2=cy-r2*Math.sin(orbPh);
+    mg.trail.push([x1,y1,x2,y2]);if(mg.trail.length>120)mg.trail.shift();
+    ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,169,77,.35)';ctx.beginPath();mg.trail.forEach((t,i)=>i?ctx.lineTo(t[0],t[1]):ctx.moveTo(t[0],t[1]));ctx.stroke();
+    ctx.beginPath();mg.trail.forEach((t,i)=>i?ctx.lineTo(t[2],t[3]):ctx.moveTo(t[2],t[3]));ctx.stroke();
+    if(ns){drawNS(x1,y1,rb*0.8);drawNS(x2,y2,rb*0.75);}else{drawBH(x1,y1,rb*Math.cbrt(EV.m1/EV.m2)*0.9);drawBH(x2,y2,rb*0.9);}
+  }else{
+    if(ns){const k=Math.min(1,mg.after/(4*M.td));const g=ctx.createRadialGradient(cx,cy,0,cx,cy,rb*(2+6*k));g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.3,'rgba(255,190,120,.8)');g.addColorStop(1,'rgba(255,120,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,rb*(2+6*k),0,6.2832);ctx.fill();}
+    else drawBH(cx,cy,rb*1.35*(1+0.06*Math.exp(-mg.after/M.td)*Math.cos(2*Math.PI*M.fPk*mg.after)));
+  }
+  // Anzeige
+  const ftxt=mg.done?'–':nf(s.f*(mg.after>0?1:1),0)+' Hz';
+  const Rkm=Math.cbrt(1.32712e20*MOD.Mt/Math.pow(Math.PI*fNow,2))/1000; // Abstand der Mittelpunkte (Kepler)
+  $('mSep').textContent=mg.after>0?'verschmolzen':nf(Rkm,0)+' km';$('mOrb').textContent=mg.after>0?'–':nf(fNow/2,1);$('mF').textContent=ftxt;
+  $('mTau').textContent=mg.after>0?'0':(mg.tau-M.tauPk<1?nf((mg.tau-M.tauPk)*1000,0)+' ms':nf(mg.tau-M.tauPk,1)+' s');
+  if(mg.done){ctx.fillStyle='#ffc58f';ctx.font='600 17px Figtree,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(EV.fin,cx,28);}
+  else if(!mg.run){ctx.fillStyle='#b8c3d6';ctx.font='15px Figtree,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('Mit ▶ Abspielen startet der Tanz (in starker Zeitlupe).',cx,28);}
+  chirpPlot(12,H-100,W-24,88,mg.after>0?mg.after-M.tauPk:-mg.tau);
+}
+
+// ---------- Ton ----------
+let AC=null;
+const audioTin=()=>MOD.Mt<5?2.5:1;
+function playChirp(stretch,pitch,maxDur){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();}catch(e){return;}
+  const M=MOD,sr=AC.sampleRate,Tin=audioTin(),tauA=Math.max(Tin,M.tauPk*2),Tout=(tauA-M.tauPk+10*M.td)*stretch+0.1;
+  const n=Math.floor(Tout*sr),buf=AC.createBuffer(1,n,sr),d=buf.getChannelData(0);let ph=0;
+  for(let i=0;i<n;i++){const tr=i/sr/stretch;let f,A;const tau=tauA-tr;
+    if(tau>M.tauPk){f=M.fOf(tau);A=Math.pow(f/M.fPk,2/3);}else{const af=M.tauPk-tau;f=M.fPk*1.05;A=Math.exp(-af/M.td);}
+    ph+=2*Math.PI*f*pitch/sr;const fade=Math.min(1,i/(0.02*sr));d[i]=0.8*A*Math.sin(ph)*fade;}
+  const src=AC.createBufferSource();src.buffer=buf;src.connect(AC.destination);src.start();
+}
+$('sndO').onclick=()=>playChirp(1,1);
+$('sndS').onclick=()=>playChirp(4,MOD.Mt<5?1:4);
+
+// ---------- 2 Testring ----------
+const rg={view:'front',pol:'plus',A:0.25,f:0.5,t:0};
+function ringPts(cx,cy,R,h,pol,n){const p=[];for(let i=0;i<n;i++){const a=i/n*6.2832;let x=Math.cos(a),y=Math.sin(a);
+  if(pol==='plus'){x*=1+h/2;y*=1-h/2;}else{const x0=x,y0=y;x=x0+h/2*y0;y=y0+h/2*x0;}p.push([cx+R*x,cy-R*y]);}return p;}
+function ringDraw(dt){
+  rg.t+=dt;const ph=2*Math.PI*rg.f*rg.t;
+  if(rg.view==='front'){
+    const cx=W/2,cy=H/2,R=Math.min(W,H)*0.3,h=rg.A*Math.sin(ph);
+    // Gitter, das mitverformt wird
+    ctx.strokeStyle='rgba(90,160,255,.35)';ctx.lineWidth=1;const sp=R/4;
+    const tr=(x,y)=>{const dx=(x-cx)/R,dy=(cy-y)/R;let X=dx,Y=dy;if(rg.pol==='plus'){X*=1+h/2;Y*=1-h/2;}else{X=dx+h/2*dy;Y=dy+h/2*dx;}return [cx+X*R,cy-Y*R];};
+    for(let k=-6;k<=6;k++){ctx.beginPath();for(let j=0;j<=40;j++){const p=tr(cx+k*sp,cy-6*sp+12*sp*j/40);j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}ctx.stroke();
+      ctx.beginPath();for(let j=0;j<=40;j++){const p=tr(cx-6*sp+12*sp*j/40,cy+k*sp);j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}ctx.stroke();}
+    ctx.strokeStyle='rgba(232,238,248,.2)';ctx.setLineDash([4,6]);ctx.beginPath();ctx.arc(cx,cy,R,0,6.2832);ctx.stroke();ctx.setLineDash([]);
+    for(const [x,y] of ringPts(cx,cy,R,h,rg.pol,24)){ctx.fillStyle='#ffa94d';ctx.beginPath();ctx.arc(x,y,7,0,6.2832);ctx.fill();}
+    ctx.fillStyle='#e8eef8';ctx.beginPath();ctx.arc(cx,cy,5,0,6.2832);ctx.fill();
+    ctx.strokeStyle='#e8eef8';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,14,0,6.2832);ctx.stroke();
+    ctx.fillStyle='#b8c3d6';ctx.font='14px Figtree,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('Die Welle kommt aus dem Bildschirm auf dich zu (⊙)',cx,H-20);
+    const st=h>0.005?(rg.pol==='plus'?'gedehnt ↔, gestaucht ↕':'gedehnt ⤢, gestaucht ⤡'):h<-0.005?(rg.pol==='plus'?'gestaucht ↔, gedehnt ↕':'gestaucht ⤢, gedehnt ⤡'):'unverformt';
+    ctx.font='600 16px Figtree,system-ui,sans-serif';ctx.fillStyle='#ffc58f';ctx.fillText(st,cx,32);
+  }else{
+    const n=7,y=H/2,x0=W*0.12,x1=W*0.9,R=Math.min(H*0.22,(x1-x0)/n*1.2),k=2*Math.PI/((x1-x0)*0.55);
+    ctx.strokeStyle='rgba(232,238,248,.3)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x0-40,y);ctx.lineTo(x1+30,y);ctx.stroke();
+    ctx.fillStyle='rgba(232,238,248,.6)';ctx.beginPath();ctx.moveTo(x1+40,y);ctx.lineTo(x1+26,y-7);ctx.lineTo(x1+26,y+7);ctx.fill();
+    ctx.fillStyle='#b8c3d6';ctx.font='14px Figtree,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('Laufrichtung der Welle →',W/2,H-20);
+    // Wellenkurve als Hilfe
+    ctx.strokeStyle='rgba(255,169,77,.35)';ctx.beginPath();for(let i=0;i<=200;i++){const x=x0+(x1-x0)*i/200,hh=rg.A*Math.sin(ph-k*(x-x0));const yy=y-R*1.35-hh*R*1.2;i?ctx.lineTo(x,yy):ctx.moveTo(x,yy);}ctx.stroke();
+    for(let i=0;i<n;i++){const x=x0+(x1-x0)*i/(n-1),hh=rg.A*Math.sin(ph-k*(x-x0));
+      // Ring schräg gesehen: Ellipse; Verformung nur quer (y und Tiefe)
+      const pts=[];for(let j=0;j<20;j++){const a=j/20*6.2832;let u=Math.cos(a),v=Math.sin(a);if(rg.pol==='plus'){u*=1+hh/2;v*=1-hh/2;}else{const u0=u,v0=v;u=u0+hh/2*v0;v=v0+hh/2*u0;}
+        pts.push([x+u*R*0.32,y-v*R]);}
+      ctx.strokeStyle='rgba(232,238,248,.22)';ctx.beginPath();pts.forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke();
+      for(const p of pts){ctx.fillStyle='#ffa94d';ctx.beginPath();ctx.arc(p[0],p[1],3.5,0,6.2832);ctx.fill();}}
+  }
+}
+
+// ---------- 3 Detektor ----------
+const lg={run:false,snd:true,A:0.6,t:0,tau:1e9,after:0,done:true,hist:[]};
+function ligoStart(){lg.run=true;lg.done=false;lg.tau=MOD.tauSt;lg.after=0;lg.hist=[];if(lg.snd)playChirp(4,MOD.Mt<5?1:4);}
+function ligoDraw(dt){
+  let s={A:0,ph:0,f:0};
+  if(lg.run&&!lg.done){ // gleiche Zeitlupe wie beim Ton: 4× gedehnt
+    if(lg.tau>MOD.tauPk){lg.tau-=kappa*(lg.tau+tau0)*dt;if(lg.tau<MOD.tauPk)lg.tau=MOD.tauPk;}else{lg.after+=kappa*(MOD.tauPk+tau0)*dt*0.6;if(lg.after>10*MOD.td){lg.done=true;lg.run=false;}}
+    s=sigAt(lg.tau,lg.after);}
+  const hh=s.A*Math.cos(s.ph);lg.hist.push(hh);if(lg.hist.length>W)lg.hist.shift();
+  const S=Math.min(W*0.8,(H-130)*0.95),bx=W*0.18,by=(H-120)*0.82,L=S*0.72,e=lg.A*0.12*hh;
+  const Lx=L*(1+e),Ly=L*(1-e);
+  // Röhren
+  ctx.strokeStyle='rgba(200,210,230,.25)';ctx.lineWidth=18;ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+L*1.15,by);ctx.moveTo(bx,by);ctx.lineTo(bx,by-L*1.15);ctx.stroke();
+  // Strahlen
+  const t=performance.now()/1000;ctx.lineWidth=2.5;ctx.strokeStyle='#ff4d4d';
+  ctx.beginPath();ctx.moveTo(bx-70,by);ctx.lineTo(bx+Lx,by);ctx.moveTo(bx,by);ctx.lineTo(bx,by-Ly);ctx.moveTo(bx,by);ctx.lineTo(bx,by+60);ctx.stroke();
+  ctx.setLineDash([6,14]);ctx.lineDashOffset=-t*60;ctx.strokeStyle='rgba(255,200,200,.9)';ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+Lx,by);ctx.moveTo(bx,by);ctx.lineTo(bx,by-Ly);ctx.stroke();ctx.setLineDash([]);
+  // Spiegel, Strahlteiler, Laser, Detektor
+  ctx.fillStyle='#c8d2e4';ctx.fillRect(bx+Lx,by-16,8,32);ctx.fillRect(bx-16,by-Ly-8,32,8);
+  ctx.save();ctx.translate(bx,by);ctx.rotate(Math.PI/4);ctx.fillStyle='rgba(200,220,255,.7)';ctx.fillRect(-16,-3,32,6);ctx.restore();
+  ctx.fillStyle='#2a3550';ctx.fillRect(bx-110,by-14,40,28);ctx.fillStyle='#e8eef8';ctx.font='13px Figtree,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('Laser',bx-90,by+30);
+  const bright=Math.pow(Math.sin(Math.PI*lg.A*1.4*hh),2);
+  ctx.fillStyle=`rgba(255,${Math.round(80+150*bright)},${Math.round(80+100*bright)},${0.15+0.85*bright})`;ctx.beginPath();ctx.arc(bx,by+70,14,0,6.2832);ctx.fill();
+  ctx.strokeStyle='#c8d2e4';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#e8eef8';ctx.fillText('Detektor',bx,by+102);
+  ctx.fillText('Spiegel',bx+Lx+4,by-24);ctx.fillText('Spiegel',bx+40,by-Ly-4);ctx.textAlign='left';ctx.fillText('Arm 1: 4 km',bx+L*0.45,by+28);
+  ctx.save();ctx.translate(bx-26,by-L*0.5);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText('Arm 2: 4 km',0,0);ctx.restore();
+  ctx.textAlign='left';ctx.fillStyle='#ffc58f';ctx.font='600 15px Figtree,system-ui,sans-serif';
+  ctx.fillText(lg.run?(e>0.002?'Arm 1 gedehnt, Arm 2 gestaucht':e<-0.002?'Arm 1 gestaucht, Arm 2 gedehnt':'…'):lg.done&&lg.hist.some(v=>v!==0)?'Signal vorbei':'Bereit',bx+L*0.35,by-L*0.75);
+  // Messkurve über die echte Zeit, Marker läuft mit
+  chirpPlot(12,H-112,W-24,96,lg.run||!lg.done?(lg.after>0?lg.after-MOD.tauPk:-lg.tau):null);
+}
+
+// ---------- Tabs, Bedienung ----------
+const TAB={merge:mergeDraw,ring:ringDraw,ligo:ligoDraw};let tab='merge';
+function setTab(t){tab=t;for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.t===t);for(const s of $('side').children)s.classList.toggle('on',s.dataset.t===t);try{history.replaceState(null,'','#'+t);}catch(e){}resize();}
+$('tabs').addEventListener('click',e=>{const t=e.target.dataset.t;if(t)setTab(t);});
+function seg(id,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!$(id).contains(b))return;for(const x of $(id).children)x.classList.toggle('on',x===b);fn(b.dataset);});}
+seg('ev',d=>{setEvent(+d.e);mg.run=false;$('play').textContent='▶ Abspielen';});
+$('play').onclick=()=>{if(mg.done)restart();mg.run=!mg.run;$('play').textContent=mg.run?'❚❚ Pause':'▶ Abspielen';};
+$('restart').onclick=()=>{restart();mg.run=true;$('play').textContent='❚❚ Pause';};
+$('gridB').onclick=()=>{mg.grid=!mg.grid;$('gridB').classList.toggle('on',mg.grid);};
+seg('rView',d=>{rg.view=d.v;});seg('rPol',d=>{rg.pol=d.p;});
+const rA=$('rA'),rF=$('rF');const updR=()=>{rg.A=rA.value/100;rg.f=rF.value/10;$('rAv').textContent=rA.value+' %';$('rFv').textContent=nf(rg.f,1)+' Schwingungen/s';};
+rA.oninput=updR;rF.oninput=updR;updR();
+$('lPlay').onclick=ligoStart;$('lSnd').onclick=()=>{lg.snd=!lg.snd;$('lSnd').classList.toggle('on',lg.snd);$('lSnd').textContent=lg.snd?'Mit Ton':'Ohne Ton';};$('lSnd').classList.add('on');
+const lA=$('lA');lA.oninput=()=>{lg.A=lA.value/100;$('lAv').textContent=lA.value+' %';};lA.oninput();
+for(const b of document.querySelectorAll('.info-b'))b.onclick=()=>{$('infoT').innerHTML=$('i-'+b.dataset.i).innerHTML;$('info').style.display='flex';};
+$('iclose').onclick=()=>{$('info').style.display='none';};$('info').addEventListener('click',e=>{if(e.target.id==='info')$('info').style.display='none';});
+
+setEvent(0);
+const h0=location.hash.slice(1);setTab(TAB[h0]?h0:'merge');
+let tp=performance.now();
+function frame(t){const dt=Math.min(0.05,(t-tp)/1000);tp=t;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04060c';ctx.fillRect(0,0,W,H);TAB[tab](dt);requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
