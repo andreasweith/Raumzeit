@@ -18,6 +18,15 @@
 <div id="dm">
   <canvas id="dmc"></canvas>
   <a class="back" href="index.html" aria-label="Zurück zur Übersicht">‹</a>
+<button class="pausebtn" id="pauseBtn" aria-label="Anhalten" title="Anhalten / Weiter (Leertaste)">❚❚</button><div class="pausedtag" id="pausedTag">angehalten</div>
+<script>
+window.PAUSED=false;
+(function(){const b=document.getElementById('pauseBtn'),t=document.getElementById('pausedTag');
+function set(p){window.PAUSED=p;b.textContent=p?'▶':'❚❚';b.classList.toggle('paused',p);b.setAttribute('aria-label',p?'Weiter':'Anhalten');t.style.display=p?'block':'none';dispatchEvent(new CustomEvent('pausechange',{detail:p}));}
+b.onclick=()=>set(!window.PAUSED);
+addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();set(!window.PAUSED);}});
+window.setPaused=set;})();
+</script>
   <div id="dmhud">
     <h1>Dunkle Materie</h1>
     <div id="dmstate">Ohne dunkle Materie</div>
@@ -52,13 +61,14 @@
     </div>
   </div>
   <div id="dmchart"><div class="seg" id="dmct" style="margin-bottom:6px"><button data-c="v" class="on">Tempo</button><button data-c="rho">Dichte</button></div><canvas id="dmcc"></canvas>
-    <div class="leg" id="legRho" style="display:none"><span><i style="background:#7fb0ff"></i>sichtbare Materie</span><span><i style="background:#ffa94d"></i>dunkle Materie</span><span><i style="background:#8d96a6"></i>anderes Profil</span></div>
-    <div class="leg" id="legV"><span><i style="background:#7fb0ff"></i>nur sichtbare Materie</span><span><i style="background:#ffa94d"></i>mit dunkler Materie</span><span><i style="background:#8d96a6"></i>Halo allein</span></div>
+    <div class="leg" id="legRho" style="display:none"><span><i style="background:#7fb0ff"></i>sichtbare Materie</span><span><i style="background:#ffa94d"></i>dunkle Materie</span><span><i class="dash"></i>anderes Profil</span></div>
+    <div class="leg" id="legV"><span><i style="background:#7fb0ff"></i>ohne dunkle Materie</span><span><i style="background:#ffa94d"></i>mit dunkler Materie</span><span><i class="dash"></i>Anteil der dunklen Materie allein</span></div>
   </div>
   <div id="dminfo"><div class="card">
     <h2>Warum dunkle Materie?</h2>
     <p><b>Die Beobachtung:</b> Sterne und Gas kreisen um das Zentrum ihrer Galaxie. Ihr Tempo kann man über den Doppler-Effekt messen. Vera Rubin und andere fanden in den 1970er-Jahren: Auch weit außen, wo kaum noch Sterne leuchten, bleibt das Tempo fast gleich hoch, etwa 200 km/s. Man spricht von einer flachen Rotationskurve.</p>
     <p><b>Die Erwartung:</b> Steckt fast die ganze Masse im hellen Zentrum, sollten die äußeren Sterne langsamer werden, so wie die äußeren Planeten um die Sonne (v ∝ 1/√r). Das zeigt die blaue Kurve.</p>
+    <p><b>Spuren und Diagramm:</b> Jede Spur zeigt den Weg, den der Stern in den letzten 20 Millionen Jahren zurückgelegt hat. Ihre Länge ist also ein direktes Maß für sein Tempo. Im Diagramm zeigt die blaue Linie das Tempo ohne dunkle Materie, die orange das Tempo mit dunkler Materie. Die gestrichelte Linie ist der Anteil der dunklen Materie allein: So schnell würden die Sterne kreisen, wenn es nur den Halo gäbe. Die Anteile addieren sich nicht einfach, sondern im Quadrat: v² = v²(sichtbar) + v²(dunkel).</p>
     <p><b>Die Erklärung:</b> Eine unsichtbare Masse umgibt und durchdringt die Galaxie, der Halo aus dunkler Materie. Weil er weit über die Scheibe hinausreicht, wächst die eingeschlossene Masse nach außen weiter mit, und das Tempo bleibt hoch. In der Milchstraße ist etwa fünf- bis zehnmal so viel dunkle wie sichtbare Materie.</p>
     <p><b>Gedankenexperiment:</b> Hätten die Sterne ihr gemessenes Tempo, aber es gäbe nur die sichtbare Masse, dann reichte die Anziehung nicht aus. Die äußeren Sterne würden davonfliegen und die Galaxie auseinanderfallen.</p>
     <p><b>Das Modell:</b> sichtbare Masse aus Zentralverdickung (1,2·10¹⁰ Sonnenmassen) und Scheibe (5,5·10¹⁰, Skalenlänge 3 kpc), Halo als isotherme Kugel (Kernradius 4 kpc, Grenzgeschwindigkeit 190 km/s). Die Massen werden vereinfacht kugelsymmetrisch gerechnet. 1 kpc ≈ 3260 Lichtjahre.</p>
@@ -112,9 +122,10 @@ function initStars(){
     const rp=r*st;sr[i]=Math.max(rp,0.05);sp[i]=ph;sz[i]=r*ct*0.7;scol[i]=0;}
 }
 // ausgewählte Sterne
-const SEL=[[1,'#ffd166'],[2.5,'#ffb38a'],[4,'#ff8fa3'],[6,'#f7a1c4'],[8,'#d9a6ff'],[10,'#a5b4ff'],[13,'#7bdff2'],[16,'#7af0c1'],[20,'#b8f28b'],[25,'#f2e88b']]
+const TW=20; // Spurlänge: Weg in 20 Mio. Jahren
+const SEL=[[1.5,'#ffd166'],[4,'#ff8fa3'],[8,'#d9a6ff'],[12,'#7bdff2'],[18,'#b8f28b'],[25,'#f2e88b']]
   .map(([r,c],i)=>({n:'ABCDEFGHIJ'[i],r,c}));
-function initSel(){SEL.forEach((s,i)=>{if(s.r0===undefined)s.r0=s.r;s.r=s.r0;s.phi=-0.9+i*2.39996;s.x=s.r*Math.cos(s.phi);s.y=s.r*Math.sin(s.phi);s.v=vc(s.r,D.f);s.vx=0;s.vy=0;s.tr=[];});}
+function initSel(){SEL.forEach((s,i)=>{if(s.r0===undefined)s.r0=s.r;s.r=s.r0;s.phi=-0.9+i*2.39996;s.x=s.r*Math.cos(s.phi);s.y=s.r*Math.sin(s.phi);s.v=vc(s.r,D.ft);s.vx=0;s.vy=0;s.tr=[];});}
 // dunkle Materie: Punkte auf schräg liegenden Kreisbahnen, Dichte ρ ∝ 1/(rc²+r²)
 const NDM=9000,dmG=new Uint8Array(NDM),dmR=new Float32Array(NDM),dmT=new Float32Array(NDM),dmU=new Float32Array(NDM*3),dmW=new Float32Array(NDM*3),dmO=new Float32Array(NDM);
 function initDM(){
@@ -143,7 +154,7 @@ $('dmBtn').onclick=()=>{if(D.exp)return;D.ft=D.ft>0.5?0:1;updButtons();};
 $('dmExp').onclick=()=>{
   if(D.exp){reset();D.ft=1;D.f=1;updButtons();return;}
   // in kartesische Bewegung umschalten: jeder Stern behält sein momentanes Tempo
-  for(let i=0;i<N;i++){const r=sr[i],p=sp[i],v=vc(r,D.f);sx[i]=r*Math.cos(p);sy[i]=r*Math.sin(p);svx[i]=-v*Math.sin(p);svy[i]=v*Math.cos(p);}
+  for(let i=0;i<N;i++){const r=sr[i],p=sp[i],v=vc(r,D.ft);sx[i]=r*Math.cos(p);sy[i]=r*Math.sin(p);svx[i]=-v*Math.sin(p);svy[i]=v*Math.cos(p);}
   SEL.forEach(s=>{s.vx=-s.v*Math.sin(s.phi);s.vy=s.v*Math.cos(s.phi);});
   D.exp=true;D.ft=0;$('dmExp').textContent='Zurück: Galaxie neu starten';updButtons();
 };
@@ -181,14 +192,14 @@ function frame(t){
   requestAnimationFrame(frame);
   const dts=Math.min(0.05,(t-tPrev)/1000);tPrev=t;
   if(window.SEC!=='dm')return;
-  const dtM=dts*D.speed;                              // Mio. Jahre
+  const dtM=(window.PAUSED?0:dts)*D.speed;                              // Mio. Jahre
   D.t+=dtM;
-  D.f+=(D.ft-D.f)*Math.min(1,dts*1.6);if(Math.abs(D.ft-D.f)<1e-3)D.f=D.ft;
+  D.f+=(D.ft-D.f)*Math.min(1,dts*3);if(Math.abs(D.ft-D.f)<1e-3)D.f=D.ft;
   D.el+=(D.elT-D.el)*Math.min(1,dts*3);D.scale+=(D.scaleT-D.scale)*Math.min(1,dts*3);
   // Bewegung
   if(!D.exp){
-    for(let i=0;i<N;i++){const r=sr[i];sp[i]+=vc(r,D.f)/r*KMS*dtM;}
-    SEL.forEach(s=>{s.v=vc(s.r,D.f);s.phi+=s.v/s.r*KMS*dtM;s.x=s.r*Math.cos(s.phi);s.y=s.r*Math.sin(s.phi);});
+    for(let i=0;i<N;i++){const r=sr[i];sp[i]+=vc(r,D.ft)/r*KMS*dtM;}
+    SEL.forEach(s=>{s.v=vc(s.r,D.ft);s.phi+=s.v/s.r*KMS*dtM;s.x=s.r*Math.cos(s.phi);s.y=s.r*Math.sin(s.phi);});
   }else{
     const sub=Math.max(1,Math.ceil(dtM/0.5)),h=dtM/sub;
     const step=(x,y,vx,vy)=>{const r=Math.hypot(x,y)+0.05,a=-G*Mb(r)/(r*r*r);return [a*x,a*y];};
@@ -233,9 +244,12 @@ function frame(t){
   ctx.globalCompositeOperation='source-over';
   ctx.font=`600 ${14*dpr}px Figtree,system-ui,sans-serif`;
   SEL.forEach(s=>{
-    if(D.trail){s.tr.push(s.x,s.y);if(s.tr.length>900)s.tr.splice(0,2);
-      ctx.strokeStyle=s.c;ctx.lineWidth=1.6*dpr;ctx.globalAlpha=0.65;ctx.beginPath();
-      for(let k=0;k<s.tr.length;k+=2){P(s.tr[k],s.tr[k+1],0,o);k?ctx.lineTo(o[0],o[1]):ctx.moveTo(o[0],o[1]);}ctx.stroke();ctx.globalAlpha=1;}
+    if(D.trail){ // Spur = Weg der letzten TW Mio. Jahre, also Länge ∝ Tempo
+      s.tr.push(s.x,s.y,D.t);while(s.tr.length>3&&s.tr[2]<D.t-TW)s.tr.splice(0,3);
+      ctx.strokeStyle=s.c;ctx.lineWidth=3*dpr;ctx.lineCap='round';ctx.globalAlpha=0.85;ctx.beginPath();
+      if(!D.exp){const w=s.v/s.r*KMS;for(let k=0;k<=48;k++){const ph=s.phi-w*TW*k/48;P(s.r*Math.cos(ph),s.r*Math.sin(ph),0,o);k?ctx.lineTo(o[0],o[1]):ctx.moveTo(o[0],o[1]);}}
+      else{for(let k=0;k<s.tr.length;k+=3){P(s.tr[k],s.tr[k+1],0,o);k?ctx.lineTo(o[0],o[1]):ctx.moveTo(o[0],o[1]);}}
+      ctx.stroke();ctx.globalAlpha=1;}
     P(s.x,s.y,0,o);
     ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(o[0],o[1],5.5*dpr,0,6.2832);ctx.fill();
     ctx.fillStyle=s.c;ctx.fillText(s.n,o[0]+8*dpr,o[1]-7*dpr);
@@ -243,8 +257,8 @@ function frame(t){
   // Text
   $('dmtime').textContent=`Zeit: ${fmt(D.t)} Mio. Jahre · Maßstab: 1 kpc ≈ 3 260 Lichtjahre`;
   $('dmstate').textContent=D.exp?'Gedankenexperiment: Die Sterne behalten das gemessene Tempo, aber es gibt nur die sichtbare Masse. Die äußeren Sterne fliegen davon.'
-    :D.f>0.98?'Mit dunkler Materie: Auch die äußeren Sterne kreisen mit fast 200 km/s, so wie es beobachtet wird.'
-    :D.f<0.02?'Ohne dunkle Materie: Die äußeren Sterne werden immer langsamer, wie die äußeren Planeten um die Sonne.'
+    :D.ft>0.5?'Mit dunkler Materie: Auch die äußeren Sterne kreisen mit fast 200 km/s, so wie es beobachtet wird.'
+    :D.ft<0.5?'Ohne dunkle Materie: Die äußeren Sterne werden immer langsamer, wie die äußeren Planeten um die Sonne.'
     :'Der Halo aus dunkler Materie wächst …';
   if(t-tabT>250){tabT=t;const rows=$('dmtab').tBodies[0].rows;
     SEL.forEach((s,i)=>{const r=Math.hypot(s.x,s.y),c=rows[i].cells;c[1].textContent=fmt(r,1)+' kpc';c[2].textContent=fmt(s.v)+' km/s';
@@ -279,8 +293,8 @@ function drawChart(){
   const curve=(fn,col,w,dash)=>{cx2.strokeStyle=col;cx2.lineWidth=w*dpr;cx2.setLineDash(dash.map(d=>d*dpr));cx2.beginPath();
     for(let i=1;i<=120;i++){const r=i/120*xm,v=fn(r);i===1?cx2.moveTo(X(r),Y(v)):cx2.lineTo(X(r),Y(v));}cx2.stroke();cx2.setLineDash([]);};
   curve(r=>Math.sqrt(vh2(r)),'#8d96a6',1.2,[3,3]);
-  curve(r=>Math.sqrt(vb2(r)),'#7fb0ff',D.f<0.5&&!D.exp?2.6:1.4,[]);
-  curve(r=>vc(r,1),'#ffa94d',D.f>=0.5?2.6:1.4,[]);
+  curve(r=>Math.sqrt(vb2(r)),'#7fb0ff',D.ft<0.5&&!D.exp?2.6:1.4,[]);
+  curve(r=>vc(r,1),'#ffa94d',D.ft>=0.5?2.6:1.4,[]);
   SEL.forEach(s=>{const r=Math.hypot(s.x,s.y);if(r>xm)return;cx2.fillStyle=s.c;cx2.beginPath();cx2.arc(X(r),Y(Math.min(s.v,ym)),4.5*dpr,0,6.2832);cx2.fill();});
 }
 requestAnimationFrame(frame);
