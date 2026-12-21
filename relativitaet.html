@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Raumzeit · Relativität</title>
 <link rel="stylesheet" href="raumzeit.css">
+<script src="raumzeit.js"></script>
 </head>
 <body>
 <div class="page">
@@ -35,7 +36,7 @@ window.setPaused=set;})();
       <button data-t="gps">4 · GPS</button>
     </nav>
   </header>
-  <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="stage"><div class="rot" id="rotS"><canvas id="cv"></canvas></div></div>
   <aside class="side" id="side">
 
     <!-- ===== 1 Schwerkraft ===== -->
@@ -151,8 +152,9 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const C=299792458,G=6.6743e-11,GME=3.986004418e14,RE=6.371e6,DAY=86400,YEAR=31557600,LY=9.4607e15;
 let W=0,H=0,dpr=1;
-function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
-addEventListener('resize',resize);
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+addEventListener('resize',resize);addEventListener('rzlayout',resize);
+RZ.mount($('rotS'));RZ.sheet($('side'),'Erklärung & Steuerung');
 // ---------- Formatierung ----------
 const nf=(v,d)=>v.toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
 function sig(v,n){if(v===0)return '0';const e=Math.floor(Math.log10(Math.abs(v))),d=Math.max(0,n-1-e);return nf(v,Math.min(d,12));}
@@ -204,7 +206,15 @@ const BODIES=[
 BODIES[4].R=1.02*2*G*BODIES[4].M/(C*C);
 // gemeinsames Modell für Schwerkraft und Beschleunigung
 const DAT=['auf der Erde','auf der Sonne','auf dem Weißen Zwerg','auf dem Neutronenstern','auf fast einem schwarzen Loch'];
-const ST={grav:{b:0,u:370,sp:1,t:0,pulses:[],lastR:0},acc:{b:0,u:370,sp:1,t:0,pulses:[],lastR:0,shift:0}};
+const ST={grav:{b:0,u:370,sp:1,t:0,pulses:[],lastR:0,at:0},acc:{b:0,u:370,sp:1,t:0,pulses:[],lastR:0,shift:0,at:0}};
+// Digitaluhr: Stunden:Minuten:Sekunden, bei langen Zeiten mit Tagen bzw. Jahren
+function digi(s){if(s>=2*YEAR)return nf(s/YEAR,3)+' J';const d=Math.floor(s/DAY),r=s-d*DAY,h=Math.floor(r/3600),m=Math.floor(r%3600/60),x=r%60;
+  const p=n=>String(n).padStart(2,'0');return (d?d+' T ':'')+p(h)+':'+p(m)+':'+(x<10?'0':'')+nf(x,1);}
+function lcd(x,y,w,label,txt,col){const h=44;ctx.fillStyle='#070b14';ctx.strokeStyle=col;ctx.lineWidth=1.5;
+  ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y-h/2,w,h,8);else ctx.rect(x,y-h/2,w,h);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#8a97ad';ctx.font='11px Figtree,system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(label,x+8,y-8);
+  let fs=16;ctx.font=`600 ${fs}px ui-monospace,Menlo,Consolas,monospace`;while(ctx.measureText(txt).width>w-14&&fs>10){fs--;ctx.font=`600 ${fs}px ui-monospace,Menlo,Consolas,monospace`;}
+  ctx.fillStyle=col;ctx.textAlign='right';ctx.fillText(txt,x+w-7,y+14);}
 const Fp=(r,rs)=>Math.sqrt(r*(r-rs))+rs*Math.log(Math.sqrt(r)+Math.sqrt(r-rs)); // Eigenlänge ∫dr/√(1−rₛ/r)
 function calc(st){const B=BODIES[st.b],rs=2*G*B.M/(C*C),R=B.R,h=R*Math.pow(10,-3+4*st.u/1000),x1=rs/R,x2=rs/(R+h);
   const lagG=oneMinusSqrt1m((x1-x2)/(1-x2));                 // Schwerkraft: 1 − Takt unten/oben
@@ -226,7 +236,7 @@ function ui(k){const st=ST[k],c=calc(st),main=k==='grav'?c.lagG:c.lagA,other=k==
 function gUI(){ui('grav');}function aUI(){ui('acc');}
 // Szene: beide Teile mit gleicher Aufteilung
 function scene(k,dt){
-  const st=ST[k],c=calc(st),lag=k==='grav'?c.lagG:c.lagA;st.t+=dt*st.sp;
+  const st=ST[k],c=calc(st),lag=k==='grav'?c.lagG:c.lagA;st.t+=dt*st.sp;st.at+=dt;const AT=st.at*1000;
   const tt=st.t,tl=st.t*(1-lag);$(k+'Diff').textContent=dur(st.t*lag);
   const cx=W*0.5,top=Math.max(54,H*0.12),bot=H*0.6,rw=Math.min(104,W*0.2),R=Math.min(40,rw*0.38,(bot-top)*0.17);
   const yTop=top+R+26,yLow=bot-R-22;
@@ -243,12 +253,16 @@ function scene(k,dt){
   }else{
     st.shift+=dt*(60+70*st.b);stars(7,110,st.shift);
     // Düsenstrahl passend zur Beschleunigung
-    const fl=[48,75,110,155,210][st.b],wob=Math.sin(performance.now()/(40-st.b*6))*fl*0.08,
+    const fl=[48,75,110,155,210][st.b],wob=Math.sin(AT/(40-st.b*6))*fl*0.08,
       cols=[['rgba(255,200,120,.95)','rgba(255,90,40,0)'],['rgba(255,220,150,.98)','rgba(255,110,40,0)'],['rgba(255,245,210,1)','rgba(255,140,60,0)'],['rgba(220,235,255,1)','rgba(120,150,255,0)'],['rgba(255,255,255,1)','rgba(190,120,255,0)']][st.b];
     const fw=rw*(0.3+0.06*st.b);
-    for(let j=0;j<(st.b>=3?2:1);j++){const L=(fl+wob)*(j?0.6:1);const g2=ctx.createLinearGradient(0,bot,0,bot+L);g2.addColorStop(0,cols[0]);g2.addColorStop(1,cols[1]);
+    if(st.b===4){ // fast zylindrisch bis zum unteren Rand
+      const j1=Math.sin(AT/23)*fw*0.06,j2=Math.sin(AT/17+1)*fw*0.06,g2=ctx.createLinearGradient(0,bot,0,H);g2.addColorStop(0,cols[0]);g2.addColorStop(0.55,'rgba(230,200,255,.85)');g2.addColorStop(1,'rgba(190,120,255,.35)');
+      ctx.fillStyle=g2;ctx.beginPath();ctx.moveTo(cx-fw,bot);ctx.lineTo(cx-fw*0.86+j1,H);ctx.lineTo(cx+fw*0.86+j2,H);ctx.lineTo(cx+fw,bot);ctx.closePath();ctx.fill();
+      const g3=ctx.createLinearGradient(0,bot,0,H);g3.addColorStop(0,'rgba(255,255,255,1)');g3.addColorStop(1,'rgba(255,255,255,.25)');ctx.fillStyle=g3;ctx.beginPath();ctx.moveTo(cx-fw*0.45,bot);ctx.lineTo(cx-fw*0.38+j2,H);ctx.lineTo(cx+fw*0.38+j1,H);ctx.lineTo(cx+fw*0.45,bot);ctx.closePath();ctx.fill();}
+    else for(let j=0;j<(st.b>=3?2:1);j++){const L=(fl+wob)*(j?0.6:1);const g2=ctx.createLinearGradient(0,bot,0,bot+L);g2.addColorStop(0,cols[0]);g2.addColorStop(1,cols[1]);
       ctx.fillStyle=g2;ctx.beginPath();ctx.moveTo(cx-fw*(j?0.6:1),bot);ctx.quadraticCurveTo(cx,bot+L*1.2,cx+fw*(j?0.6:1),bot);ctx.fill();}
-    if(st.b>=4){ctx.strokeStyle='rgba(220,190,255,.35)';ctx.lineWidth=2;for(let j=1;j<=3;j++){ctx.beginPath();ctx.arc(cx,bot+8,fw+j*14+((performance.now()/20)%14),0.15*Math.PI,0.85*Math.PI);ctx.stroke();}}
+    if(st.b>=4){ctx.strokeStyle='rgba(220,190,255,.35)';ctx.lineWidth=2;for(let j=1;j<=3;j++){ctx.beginPath();ctx.arc(cx,bot+8,fw+j*14+((AT/20)%14),0.15*Math.PI,0.85*Math.PI);ctx.stroke();}}
     // Rakete (halb so lang, höher gesetzt)
     ctx.fillStyle='#18243f';ctx.strokeStyle='#c8d2e4';ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(cx,top-34);ctx.quadraticCurveTo(cx+rw/2,top-6,cx+rw/2,top+30);ctx.lineTo(cx+rw/2,bot);ctx.lineTo(cx-rw/2,bot);ctx.lineTo(cx-rw/2,top+30);ctx.quadraticCurveTo(cx-rw/2,top-6,cx,top-34);ctx.closePath();ctx.fill();ctx.stroke();
@@ -257,16 +271,21 @@ function scene(k,dt){
     ctx.fillStyle='#e8eef8';ctx.font='600 15px Figtree,system-ui,sans-serif';ctx.fillText('so stark wie '+DAT[st.b],cx,H-16);
   }
   // Lichtpulse von unten nach oben, oben röter
-  if(performance.now()-st.lastR>900){st.lastR=performance.now();st.pulses.push(0);}
+  if(AT-st.lastR>900||AT<st.lastR){st.lastR=AT;st.pulses.push(0);}
   st.pulses=st.pulses.map(p=>p+dt/1.6).filter(p=>p<1);
   const lam1=Math.min(750,470/(1-lag));
   for(const p of st.pulses)pulse(cx+rw/2+26,yLow-(yLow-yTop)*p,470+(lam1-470)*p,30,true);
   ctx.fillStyle='#b8c3d6';ctx.font='13px Figtree,system-ui,sans-serif';ctx.textAlign='left';
   ctx.fillText('Lichtpulse',cx+rw/2+44,(yLow+yTop)/2);ctx.fillText(lam1>471?'kommen röter an':'Farbe gleich',cx+rw/2+44,(yLow+yTop)/2+17);
-  ctx.textAlign='right';ctx.fillText('Abstand',cx-rw/2-16,(yLow+yTop)/2);ctx.fillText(lenTxt(k==='grav'?c.h:c.l),cx-rw/2-16,(yLow+yTop)/2+17);
-  ctx.strokeStyle='rgba(232,238,248,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-rw/2-8,yTop);ctx.lineTo(cx-rw/2-8,yLow);ctx.stroke();
-  clock(cx,yTop,R,tt,'#7fb0ff',k==='grav'?'oben':'Spitze',clockTxt(tt));
-  clock(cx,yLow,R,tl,'#ffa94d',k==='grav'?'unten':'Heck',clockTxt(tl));
+  ctx.textAlign='left';ctx.fillText('Abstand: '+lenTxt(k==='grav'?c.h:c.l),cx+rw/2+44,(yLow+yTop)/2+40);
+  clock(cx,yTop,R,tt,'#7fb0ff',k==='grav'?'oben':'Spitze','');
+  clock(cx,yLow,R,tl,'#ffa94d',k==='grav'?'unten':'Heck','');
+  // Digitaluhren links daneben, dazwischen der Unterschied Δt
+  const bw=Math.min(150,cx-rw/2-(k==='acc'?32:16)-8),bx=cx-rw/2-(k==='acc'?32:16)-bw;
+  if(bw>70){lcd(bx,yTop,bw,k==='grav'?'Uhr oben':'Uhr Spitze',digi(tt),'#7fb0ff');
+    lcd(bx,yLow,bw,k==='grav'?'Uhr unten':'Uhr Heck',digi(tl),'#ffa94d');
+    lcd(bx,(yTop+yLow)/2,bw,'Δt (Unterschied)',dur(st.t*lag),'#e8eef8');
+    ctx.strokeStyle='rgba(232,238,248,.18)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(bx+bw/2,yTop+24);ctx.lineTo(bx+bw/2,(yTop+yLow)/2-24);ctx.moveTo(bx+bw/2,(yTop+yLow)/2+24);ctx.lineTo(bx+bw/2,yLow-24);ctx.stroke();}
 }
 function gDraw(dt){scene('grav',dt);}function aDraw(dt){scene('acc',dt);}
 

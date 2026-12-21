@@ -13,10 +13,11 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Raumzeit · Gekrümmte Raumzeit</title>
 <link rel="stylesheet" href="raumzeit.css">
+<script src="raumzeit.js"></script>
 </head>
 <body>
 <div id="rz">
-<canvas id="c"></canvas>
+<div class="fullstage"><div class="rot" id="rotRZ"><canvas id="c"></canvas></div></div>
 <div id="hud">
   <h1>Raumgitter am Schwarzen Loch</h1>
   <div id="zoomv">Vergrößerung ×1</div>
@@ -80,7 +81,7 @@
   <p><b>Unendlich:</b> Die Unterteilung hat keine feste Grenze. Sie richtet sich danach, wie nah du heranzoomst. Je näher du dem Horizont kommst, desto kleinere Würfel erscheinen, und das Bild sieht in jedem Maßstab ähnlich aus. Kein Würfel erreicht den Horizont. „Zum Horizont“ fliegt an den Rand und zoomt dann ohne Ende auf einen Punkt des Horizonts. Ein zweiter Tipp hält an. Erst bei etwa 10⁸-facher Vergrößerung endet die Rechengenauigkeit des Geräts.</p>
   <p><b>Lichtgitter:</b> Hier ist das Gitter aus dem Licht selbst gebaut. Ein paralleles Lichtbündel fällt von links ein. Die eine Linienschar sind die Lichtstrahlen, die andere die Wellenfronten (Orte gleicher Lichtlaufzeit für den fernen Beobachter). Gezeichnet wird in isotropen Koordinaten: Dort wirkt die Masse auf das Licht wie ein Glas mit der Brechzahl n = (1 + rₛ/4ρ)³ / (1 − rₛ/4ρ), und Strahlen stehen auch im Bild senkrecht auf den Wellenfronten. Jeder Strahl tritt also senkrecht in eine Zelle ein und senkrecht wieder aus. Zum Horizont hin wird n unendlich, das Licht für den fernen Beobachter unendlich langsam: Die Wellenfronten stauen sich, die Zellen werden immer kleiner. Werden Zellen zu länglich, kommt in der Mitte ein neuer Strahl oder eine neue Wellenfront dazu, und keine Linie endet. In diesen Koordinaten liegt der Horizont bei ρ = rₛ/4 und ist daher kleiner gezeichnet als in den anderen Ansichten. Die Photonensphäre (r = 1,5 rₛ) liegt bei ρ ≈ 0,93 rₛ. Hinter dem Loch kreuzen sich die Strahlen (Brennlinie). Dort hört ein sauberes Gitter auf, deshalb endet es an dieser Stelle. Genau das ist der Linseneffekt, den die Laser weiter verfolgen. Ein solches Gitter gibt es nur für eine Einfallsrichtung, und nur in einer Ebene.</p>
   <p><b>Laser:</b> „weit“, „nah“, „Kreis“ (knapp über dem kritischen Abstand, das Licht umrundet das Loch auf der Photonensphäre), „fällt“ (wird verschluckt) und „Bündel“. Der Lichtpunkt läuft in Zeitlupe und bewegt sich so schnell, wie der ferne Beobachter das Licht sieht. Am Horizont kommt er nie an. In den anderen Ansichten wird der Strahl auf deren Radius umgerechnet.</p>
-  <p><b>Radiale Raumelemente:</b> Hier wird nur in radialer Richtung gestaucht, wie in der Schwarzschild-Geometrie: Der Umfang jeder Kugelschale bleibt 2πr. Die Schalen haben gleiche Abstände in der Zählkoordinate σ = ∫ dr / (1 − (rₛ/r)ⁿ). Bei n = 1 ist das die Schildkröten-Koordinate, also die Lichtlaufzeit: Bis zum Horizont liegen unendlich viele Schalen, die beim Zoomen immer dichter werden. Die äußerste Schale ist die Oberfläche des Würfelgitters mit 6 × 6 Feldern pro Seite. Nach innen runden sich die Schalen zur Kugel. Jeder Strahl läuft bis zum Horizont durch, deshalb rücken die Strahlen nach innen immer dichter zusammen. Mit Masse werden die Elemente am Horizont zu immer flacheren Platten.</p>
+  <p><b>Radiale Raumelemente:</b> Hier wird nur in radialer Richtung gestaucht, wie in der Schwarzschild-Geometrie: Der Umfang jeder Kugelschale bleibt 2πr. Die Schalen haben gleiche Abstände in der Zählkoordinate σ = ∫ dr / (1 − (rₛ/r)ⁿ). Bei n = 1 ist das die Schildkröten-Koordinate, also die Lichtlaufzeit: Bis zum Horizont liegen unendlich viele Schalen, die beim Zoomen immer dichter werden. Die Flächen gleicher Zählkoordinate sind Kugelschalen. Jeder Strahl läuft bis zum Horizont durch. Würden die Elemente zu flach, kommt zwischen je zwei Strahlen ein neuer dazu. So behalten die Kugelsegmente ihre Proportion und werden nach innen nur immer kleiner, am Horizont unendlich klein. Physikalisch ehrlich ist dabei: Der Umfang selbst wird nicht kleiner, das Licht braucht aber immer länger durch jede Schale.</p>
   <p><b>Krümmung:</b> Jeder Punkt wird zur Masse hin gezogen. Die Verschiebung ist c·rₛ·(rₛ/r)ⁿ⁻¹. Bei starker Krümmung (ab etwa 1,5) ziehen sich auch die Außenkanten des Gitterwürfels nach innen. Die Linien neigen sich zum Loch hin.</p>
   <p><b>1/r, 1/r² oder 1/r³?</b> In der Schwarzschild-Metrik steht 1 − rₛ/r (Zeitdehnung, Rotverschiebung). 1/r² ist der Abfall der Feldstärke, die Gezeitenkrümmung fällt mit 1/r³. Je höher die Potenz, desto enger bleibt die Verzerrung um das Loch und desto flacher ist der Raum weiter draußen. Die Sonde rechnet immer mit der Schwarzschild-Formel. Für den Beobachter draußen wird sie langsamer, röter und dunkler und erreicht den Horizont nie.</p>
   <p><b>Vereinfachungen:</b> In der echten Geometrie ist der Raum vor allem radial gedehnt; der Umfang einer Kugelschale bleibt 2πr. Die Verkleinerung in alle drei Richtungen ist eine anschauliche Vereinfachung. Unendlich wird streng genommen die Lichtlaufzeit, nicht der räumliche Abstand. Das Innere ist für den Außenbeobachter unzugänglich, aber nicht im strengen Sinn „nichts“.</p>
@@ -291,20 +292,23 @@ function build(minPx,W,H){
 
   // ---------- radiale Raumelemente: Schalen + Strahlen ----------
   function radial(){
-    const a=rs,n=S.n,SQ3=Math.sqrt(3);
+    const a=rs,n=S.n,SQ3=Math.sqrt(3),HP=Math.PI/2,QP=Math.PI/4;
     const sig=x=>{const r=a+x;if(a<=0)return x;if(n===1)return r+a*Math.log(x);if(n===2)return r+a/2*(Math.log(x)-Math.log(2*a+x));
       return r+a/3*(Math.log(x)-0.5*Math.log(r*r+a*r+a*a)-SQ3*Math.atan((2*r+a)/(a*SQ3)));};
-    const xOf=sg=>{let lo=-690,hi=Math.log(4*L);for(let i=0;i<90;i++){const m=(lo+hi)/2;if(sig(Math.exp(m))<sg)lo=m;else hi=m;}return Math.exp((lo+hi)/2);};
-    // Schalen von außen nach innen, gleichmäßig in der Zählkoordinate σ = ∫dr/φ(r)
-    const xs=[L-a],s0=sig(L-a),pxW=cam.dist/focal;
-    for(let k=1;k<600;k++){const x=xOf(s0-2*k);if(a<=0&&x<0.75)break;if(xs[xs.length-1]-x<1.2*pxW)break;xs.push(x);}
-    const r1=Math.max(1.3*a,1);
-    const bOf=r=>1-sstep(r1,L,r);
-    const Nof=r=>6; // feste Strahlenzahl: jeder Strahl läuft bis zum Horizont
-    // Punkt auf Schale: Würfelfläche (Achse ax, Vorzeichen sg, Parameter u,v) zwischen Würfel und Kugel überblendet
-    const fp=(ax,sg,u,v,x)=>{const r=a+x,b=bOf(r);let cx,cy,cz;if(ax===0){cx=sg;cy=u;cz=v;}else if(ax===1){cx=u;cy=sg;cz=v;}else{cx=u;cy=v;cz=sg;}
-      const l=Math.hypot(cx,cy,cz),k=r*((1-b)+b/l);wx=cx*k;wy=cy*k;wz=cz*k;return b>=1?x:Math.hypot(wx,wy,wz)-a;};
-    const cut=mode==='cut';
+    const xOf=sg=>{let lo=-700,hi=Math.log(4*L);for(let i=0;i<90;i++){const m=(lo+hi)/2;if(sig(Math.exp(m))<sg)lo=m;else hi=m;}return Math.exp((lo+hi)/2);};
+    // Kugelschalen von außen nach innen, gleich weit in der Zählkoordinate σ = ∫dr/φ(r).
+    // Schrittweite so, dass sich am Horizont der Abstand von Schale zu Schale halbiert.
+    const dS=a>0?a*Math.LN2/n:1,pxW=cam.dist/focal,s0=sig(L-a),xs=[L-a];
+    for(let k=1;k<3000;k++){const x=xOf(s0-k*dS);if(a<=0&&x<0.5)break;if(xs[xs.length-1]-x<0.8*pxW)break;xs.push(x);}
+    const plane=mode==='plane',cut=mode==='cut';
+    // Strahlenzahl je Zwischenraum: verdoppelt sich, sobald die Zellen zu flach würden. So bleiben die Zellen ähnlich (gleiche Proportion), nur kleiner.
+    const NMAX=plane?6*Math.pow(2,22):48,Ns=[];let N=6;
+    for(let k=0;k<xs.length;k++){const xi=k+1<xs.length?xs[k+1]:0,rad=xs[k]-xi,r=a+xi;
+      while(N<NMAX&&HP*r/N>1.5*rad&&HP*r/N*focal/Math.max(cam.dist,1e-12)>4)N*=2;Ns.push(N);}
+    // Punkt auf Kugelschale. 3D: winkeltreue Würfel-Kugel (Fläche ax, Vorzeichen sg, Winkel al, be in [−π/4, π/4]).
+    const fp=(ax,sg,al,be,x)=>{const r=a+x,u=Math.tan(al),v=Math.tan(be);let cx,cy,cz;if(ax===0){cx=sg;cy=u;cz=v;}else if(ax===1){cx=u;cy=sg;cz=v;}else{cx=u;cy=v;cz=sg;}
+      const k=r/Math.hypot(cx,cy,cz);wx=cx*k;wy=cy*k;wz=cz*k;return x;};
+    const pp=(th,x)=>{const r=a+x;wx=r*Math.cos(th);wy=0;wz=r*Math.sin(th);return x;}; // Ebene y = 0
     function curve(F,t0,t1,depth){
       const h0=F(t0);const Ax=wx,Ay=wy,Az=wz;const h1=F(t1);const Bx=wx,By=wy,Bz=wz;
       const mx=(Ax+Bx)/2,my=(Ay+By)/2,mz=(Az+Bz)/2,len=Math.hypot(Bx-Ax,By-Ay,Bz-Az),rad=len*0.75;
@@ -314,37 +318,32 @@ function build(minPx,W,H){
       if(cut&&mx>1e-12&&mz>1e-12)return;
       push(Ax,Ay,Az,1,h0);push(Bx,By,Bz,1,h1);
     }
-    function ray(ax,sg,u,v,xo,xi){
-      const F=t=>fp(ax,sg,u,v,xi+(xo-xi)*t);
-      const h0=F(0);const Ax=wx,Ay=wy,Az=wz;const h1=F(1);const Bx=wx,By=wy,Bz=wz;
+    function seg2(F,xo,xi){ // Strahlstück zwischen zwei Schalen (gerade, radial)
+      const h0=F(xo);const Ax=wx,Ay=wy,Az=wz;const h1=F(xi);const Bx=wx,By=wy,Bz=wz;
       const mx=(Ax+Bx)/2,my=(Ay+By)/2,mz=(Az+Bz)/2,len=Math.hypot(Bx-Ax,By-Ay,Bz-Az);
-      if(!inFr(mx,my,mz,len*0.75))return;
+      if(!inFr(mx,my,mz,len*0.6+1e-300))return;
       if(cut&&mx>1e-12&&mz>1e-12)return;
-      const dc=Math.max(Math.hypot(mx-E[0],my-E[1],mz-E[2])-len,near);
-      if(len*focal/dc>SEGPX){curve(F,0,1,3);return;}
       push(Ax,Ay,Az,1,h0);push(Bx,By,Bz,1,h1);
     }
-    const plane=mode==='plane';
-    const faces=plane?[[0,1],[0,-1],[2,1],[2,-1]]:[[0,1],[0,-1],[1,1],[1,-1],[2,1],[2,-1]];
-    for(let k=0;k<xs.length;k++){
-      const x=xs[k],N=Nof(a+x),g=i=>-1+2*i/N;
-      for(const [ax,sg] of faces){
-        if(plane){ // nur der Äquatorschnitt y = 0
-          if(ax===0)curve(t=>fp(0,sg,0,t,x),-1,1,0);else curve(t=>fp(2,sg,t,0,x),-1,1,0);
-        }else for(let i=0;i<=N;i++){curve(t=>fp(ax,sg,g(i),t,x),-1,1,0);curve(t=>fp(ax,sg,t,g(i),x),-1,1,0);}
-        if(cut){ // Schnittflächen x = 0 und z = 0 ausdrücklich zeichnen
-          if(ax!==0)curve(t=>fp(ax,sg,0,t,x),-1,1,0);
-          if(ax!==2)curve(t=>fp(ax,sg,t,0,x),-1,1,0);
-          if(k+1<xs.length){const xi=xs[k+1],Ni=Nof(a+xi),gi=i=>-1+2*i/Ni;for(let i=0;i<=Ni;i++){
-            if(ax!==0)ray(ax,sg,0,gi(i),x,xi);if(ax!==2)ray(ax,sg,gi(i),0,x,xi);}}
+    const hzX=a>0?Math.max(1e-15*a,xs[xs.length-1]*1e-9):1e-9; // Strahlen laufen bis an den Horizont (bzw. zur Mitte)
+    if(plane){
+      // sichtbarer Winkelbereich (für sehr feine Strahlen nur dort rechnen)
+      const T=cam.T,thc=Math.atan2(T[2],T[0]),half=cam.dist*4/Math.max(a,0.5)+1e-12;
+      for(let k=0;k<xs.length;k++){
+        const x=xs[k],Nk=Ns[k],M=4*Nk,dth=2*Math.PI/M;
+        curve(th=>pp(th,x),0,2*Math.PI,0);
+        const xi=k+1<xs.length?xs[k+1]:hzX;
+        let i0=0,i1=M-1;if(half<Math.PI){i0=Math.floor((thc-half)/dth);i1=Math.ceil((thc+half)/dth);}
+        for(let i=i0;i<=i1;i++){const th=i*dth;seg2(xx=>pp(th,xx),x,xi);}
+      }
+    }else{
+      const faces=[[0,1],[0,-1],[1,1],[1,-1],[2,1],[2,-1]];
+      for(let k=0;k<xs.length;k++){
+        const x=xs[k],Nk=Ns[k],g=i=>-QP+HP*i/Nk,xi=k+1<xs.length?xs[k+1]:hzX;
+        for(const [ax,sg] of faces){
+          for(let i=0;i<=Nk;i++){const q=g(i);curve(t=>fp(ax,sg,q,t,x),-QP,QP,0);curve(t=>fp(ax,sg,t,q,x),-QP,QP,0);}
+          for(let i=0;i<=Nk;i++)for(let j=0;j<=Nk;j++){const p1=g(i),p2=g(j);seg2(xx=>fp(ax,sg,p1,p2,xx),x,xi);}
         }
-        if(k+1<xs.length){const xi=xs[k+1],Ni=Nof(a+xi),gi=i=>-1+2*i/Ni;
-          if(plane){for(let i=0;i<=Ni;i++){if(ax===0)ray(0,sg,0,gi(i),x,xi);else ray(2,sg,gi(i),0,x,xi);}}
-          else for(let i=0;i<=Ni;i++)for(let j=0;j<=Ni;j++)ray(ax,sg,gi(i),gi(j),x,xi);}
-        else if(a<=0){ // ohne Masse: Strahlen bis zur Mitte
-          const Ni=Nof(a+x),gi=i=>-1+2*i/Ni;
-          if(plane){for(let i=0;i<=Ni;i++){if(ax===0)ray(0,sg,0,gi(i),x,1e-9);else ray(2,sg,gi(i),0,x,1e-9);}}
-          else for(let i=0;i<=Ni;i++)for(let j=0;j<=Ni;j++)ray(ax,sg,gi(i),gi(j),x,1e-9);}
       }
     }
     return {over:false,cells:xs.length,O,minH:xs.length>1?xs[xs.length-2]-xs[xs.length-1]:1};
@@ -356,6 +355,7 @@ function build(minPx,W,H){
 {
 const $=id=>document.getElementById(id);
 const cv=$('c');
+const VW=()=>cv.clientWidth||innerWidth,VH=()=>cv.clientHeight||innerHeight;
 const gl=cv.getContext('webgl',{antialias:true,alpha:false,depth:false});
 if(!gl){$('stats').textContent='WebGL wird von diesem Browser nicht unterstützt.';}
 else{
@@ -408,9 +408,9 @@ function apply(buf,m,sig){O=m.O;cellsN=m.cells;minH=m.minH;limited=m.lim;
 function rebuild(){
   const sig=camSig();
   if(worker){if(busy)return false;busy=true;sent=sig;
-    worker.postMessage({S:{...S},cam:{T:cam.T.slice(),yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist,onS:cam.onS},mp:PXS[S.detail],W:innerWidth,H:innerHeight});return true;}
+    worker.postMessage({S:{...S},cam:{T:cam.T.slice(),yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist,onS:cam.onS},mp:PXS[S.detail],W:VW(),H:VH()});return true;}
   let mp=PXS[S.detail],res,lim=false;
-  for(let i=0;i<4;i++){res=build(mp,innerWidth,innerHeight);if(!res.over)break;mp*=1.5;lim=true;}
+  for(let i=0;i<4;i++){res=build(mp,VW(),VH());if(!res.over)break;mp*=1.5;lim=true;}
   apply(BUF.slice(0,nB),{O:res.O,cells:res.cells,minH:res.minH,lim},sig);return true;
 }
 
@@ -420,25 +420,26 @@ function setCamSafe(fn){const old={T:cam.T.slice(),yaw:cam.yaw,pitch:cam.pitch,d
 function zoomAt(sx,sy,f){
   if(cam.dist*f<MIND)f=MIND/cam.dist;if(cam.dist*f>80)f=80/cam.dist;
   const {F,R,U}=basis(),E=eyeOf(cam.T,cam.yaw,cam.pitch,cam.dist);
-  const tx=Math.tan(FOV/2)*innerWidth/innerHeight,ty=Math.tan(FOV/2);
-  const x=(sx/innerWidth*2-1)*tx,y=(1-sy/innerHeight*2)*ty;
+  const tx=Math.tan(FOV/2)*VW()/VH(),ty=Math.tan(FOV/2);
+  const x=(sx/VW()*2-1)*tx,y=(1-sy/VH()*2)*ty;
   const d=[F[0]+R[0]*x+U[0]*y,F[1]+R[1]*x+U[1]*y,F[2]+R[2]*x+U[2]*y];
   let P=null;
   if(HR()>0){const a=dot(d,d),b=dot(E,d),k=kOf(cam.T,cam.yaw,cam.pitch,cam.dist,cam.onS),disc=b*b-a*k;
     if(k>0&&disc>=0){const t=(-b-Math.sqrt(disc))/a;if(t>0)P=[E[0]+t*d[0],E[1]+t*d[1],E[2]+t*d[2]];}}
   if(!P){const t=cam.dist/dot(d,F);P=[E[0]+t*d[0],E[1]+t*d[1],E[2]+t*d[2]];}
-  const centre=Math.abs(sx-innerWidth/2)<1&&Math.abs(sy-innerHeight/2)<1;
+  const centre=Math.abs(sx-VW()/2)<1&&Math.abs(sy-VH()/2)<1;
   setCamSafe(()=>{cam.T=[P[0]+(cam.T[0]-P[0])*f,P[1]+(cam.T[1]-P[1])*f,P[2]+(cam.T[2]-P[2])*f];cam.dist*=f;if(!centre)cam.onS=false;});
 }
 function zoomC(f){if(cam.dist*f<MIND)f=MIND/cam.dist;cam.dist=Math.min(80,cam.dist*f);}
-function pan(dx,dy){const {R,U}=basis(),s=2*cam.dist*Math.tan(FOV/2)/innerHeight;
+function pan(dx,dy){const {R,U}=basis(),s=2*cam.dist*Math.tan(FOV/2)/VH();
   setCamSafe(()=>{cam.T=[cam.T[0]+(-dx*R[0]+dy*U[0])*s,cam.T[1]+(-dx*R[1]+dy*U[1])*s,cam.T[2]+(-dx*R[2]+dy*U[2])*s];cam.onS=false;});}
 
 const ptrs=new Map();let lastPinch=0,lastMid=null,lastTouch=0,anim=null;
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});lastTouch=performance.now();lastPinch=0;lastMid=null;if(anim){anim=null;updEdge();}});
+const LP=e=>RZ.local($('rotRZ'),e.clientX,e.clientY);
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const q=LP(e);ptrs.set(e.pointerId,{x:q.x,y:q.y});lastTouch=performance.now();lastPinch=0;lastMid=null;if(anim){anim=null;updEdge();}});
 cv.addEventListener('pointermove',e=>{
   const p=ptrs.get(e.pointerId);if(!p)return;
-  const ox=p.x,oy=p.y;p.x=e.clientX;p.y=e.clientY;lastTouch=performance.now();
+  const ox=p.x,oy=p.y;const q=LP(e);p.x=q.x;p.y=q.y;lastTouch=performance.now();
   if(ptrs.size===1){setCamSafe(()=>{cam.yaw-=(p.x-ox)*0.005;cam.pitch=Math.max(-1.55,Math.min(1.55,cam.pitch+(p.y-oy)*0.005));});}
   else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
     if(lastMid)pan(m.x-lastMid.x,m.y-lastMid.y);
@@ -447,7 +448,7 @@ cv.addEventListener('pointermove',e=>{
 });
 const up=e=>{ptrs.delete(e.pointerId);lastPinch=0;lastMid=null;};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',e=>{e.preventDefault();if(anim){anim=null;updEdge();}zoomAt(e.clientX,e.clientY,Math.exp(e.deltaY*0.0015));lastTouch=performance.now();},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(anim){anim=null;updEdge();}{const q=LP(e);zoomAt(q.x,q.y,Math.exp(e.deltaY*0.0015));}lastTouch=performance.now();},{passive:false});
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();$('stats').textContent='Grafikspeicher voll – bitte Detail senken und Seite neu laden.';});
 
 function flyToEdge(){
@@ -486,7 +487,7 @@ function laserGeom(){ // Linien + Köpfe, relativ zu O; außerhalb des Lichtgitt
   for(const l of lasers){const r=l.r,Th=Math.min(l.t*VT,r.Tend);let p=map(r.X[0],r.Z[0]);
     for(let i=1;i<r.T.length&&r.T[i]<=Th;i++){const q=map(r.X[i],r.Z[i]);L.push(p[0]-O[0],-O[1],p[1]-O[2],0.45,1,0.5,1,p[2],q[0]-O[0],-O[1],q[1]-O[2],0.45,1,0.5,1,q[2]);p=q;}
     const hp=rayAt(r,Th);if(hp){const q=map(hp[0],hp[1]);L.push(p[0]-O[0],-O[1],p[1]-O[2],0.45,1,0.5,1,p[2],q[0]-O[0],-O[1],q[1]-O[2],0.45,1,0.5,1,q[2]);
-      const rho=Math.hypot(hp[0],hp[1]),g=a>0?Math.min(1,1/nIso(rho,a)*1.4):1;H.push(q[0]-O[0],-O[1],q[1]-O[2],0.5*g+0.1,1.2*g+0.15,0.6*g+0.1,(10+12*g)*(cv.width/innerWidth));}}
+      const rho=Math.hypot(hp[0],hp[1]),g=a>0?Math.min(1,1/nIso(rho,a)*1.4):1;H.push(q[0]-O[0],-O[1],q[1]-O[2],0.5*g+0.1,1.2*g+0.15,0.6*g+0.1,(10+12*g)*(cv.width/VW()));}}
   return {L,H};
 }
 
@@ -526,8 +527,8 @@ $('ibtn').onclick=()=>{$('info').style.display='flex';};
 $('iclose').onclick=()=>{$('info').style.display='none';};
 $('info').addEventListener('click',e=>{if(e.target.id==='info')$('info').style.display='none';});
 $('tog').onclick=()=>{const c=$('panel').classList.toggle('closed');$('togi').textContent=c?'▸':'▾';$('tog').setAttribute('aria-expanded',!c);};
-if(innerWidth<640)$('tog').click();
-function resize(){const dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);need=true;}
+RZ.sheet($('panel'),'Steuerung');RZ.mount($('rotRZ'));addEventListener('rzlayout',()=>resize());
+function resize(){const dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(VW()*dpr);cv.height=Math.round(VH()*dpr);need=true;}
 addEventListener('resize',resize);resize();
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)setAuto(false);
 
@@ -590,7 +591,7 @@ function frame(t){
   // Sonden
   if(probes.length){
     gl.blendFunc(gl.ONE,gl.ONE);
-    const dpr=cv.width/innerWidth,data=[];
+    const dpr=cv.width/VW(),data=[];
     for(const p of probes){const g=rs>0?Math.sqrt(Math.max(0,1-rs/p.s)):1,bb=Math.max(g*g,0.05)*1.6;
       const ps=S.elem==='light'?rToRho(p.s,rs):p.s;
       data.push(p.d[0]*ps-O[0],p.d[1]*ps-O[1],p.d[2]*ps-O[2],(1-g+0.85*g)*bb,(0.12*(1-g)+0.92*g)*bb,(0.04*(1-g)+g)*bb,(8+14*g)*dpr);}
@@ -607,7 +608,7 @@ function frame(t){
   }
   // Anzeigen
   $('zoomv').textContent='Vergrößerung ×'+fmt(17/cam.dist);
-  const bw=2*cam.dist*Math.tan(FOV/2)*innerWidth/innerHeight;
+  const bw=2*cam.dist*Math.tan(FOV/2)*VW()/VH();
   $('stats').textContent=`Bildbreite: ${fmt(bw)} (rₛ = ${fmt(rs)}) · `+(S.elem==='light'?`Lichtzellen im Bild: ${cellsN.toLocaleString('de-DE')}`:S.elem==='rad'?`Schalen im Bild: ${cellsN.toLocaleString('de-DE')}`:`Würfel im Bild: ${cellsN.toLocaleString('de-DE')}`)+(limited?' · Detail reduziert':'')+(cam.dist<=MIND*1.01?' · Grenze der Rechengenauigkeit – es ginge unendlich so weiter':'');
   $('inside').style.display=(rs>0&&K<=0)?'flex':'none';
   requestAnimationFrame(frame);

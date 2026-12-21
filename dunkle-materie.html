@@ -13,10 +13,11 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Raumzeit · Dunkle Materie</title>
 <link rel="stylesheet" href="raumzeit.css">
+<script src="raumzeit.js"></script>
 </head>
 <body>
 <div id="dm">
-  <canvas id="dmc"></canvas>
+  <div class="fullstage"><div class="rot" id="rotDM"><canvas id="dmc"></canvas></div></div>
   <a class="back" href="index.html" aria-label="Zurück zur Übersicht">‹</a>
 <button class="pausebtn" id="pauseBtn" aria-label="Anhalten" title="Anhalten / Weiter (Leertaste)">❚❚</button><div class="pausedtag" id="pausedTag">angehalten</div>
 <script>
@@ -171,18 +172,19 @@ $('dmZin').onclick=()=>{D.scaleT=Math.min(8,D.scaleT*1.4);};$('dmZout').onclick=
 $('dmInfoB').onclick=()=>{$('dminfo').style.display='flex';};$('dminfoC').onclick=()=>{$('dminfo').style.display='none';};
 $('dminfo').addEventListener('click',e=>{if(e.target.id==='dminfo')$('dminfo').style.display='none';});
 $('dmtog').onclick=()=>{const c=$('dmpanel').classList.toggle('closed');$('dmtogi').textContent=c?'▸':'▾';};
-if(innerWidth<640)$('dmtog').click();
+if(RZ.phone){$('dmpanel').querySelector('.body').appendChild($('dmchart'));}RZ.sheet($('dmpanel'),'Steuerung');RZ.mount($('rotDM'));addEventListener('rzlayout',()=>resize());
 $('dmtab').tBodies[0].innerHTML=SEL.map(s=>`<tr><td><span class="dot" style="background:${s.c}"></span>${s.n}</td><td></td><td></td><td></td></tr>`).join('');
 // Drehen / Zoomen
 const ptr=new Map();let pinch=0;
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});pinch=0;});
-cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+const LP=e=>RZ.local($('rotDM'),e.clientX,e.clientY);
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const q=LP(e);ptr.set(e.pointerId,{x:q.x,y:q.y});pinch=0;});
+cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const q=LP(e),dx=q.x-p.x,dy=q.y-p.y;p.x=q.x;p.y=q.y;
   if(ptr.size===1){D.az+=dx*0.006;D.elT=Math.max(0.02,Math.min(Math.PI/2,D.elT+dy*0.006));D.el=D.elT;for(const b of $('dmview').children)b.classList.remove('on');}
   else if(ptr.size===2){const [a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch){D.scaleT=Math.max(0.15,Math.min(8,D.scaleT*d/pinch));D.scale=D.scaleT;}pinch=d;}});
 const up=e=>{ptr.delete(e.pointerId);pinch=0;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();D.scaleT=Math.max(0.15,Math.min(8,D.scaleT*Math.exp(-e.deltaY*0.0012)));D.scale=D.scaleT;},{passive:false});
 
-function resize(){const dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);
+function resize(){const dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round((cv.clientWidth||innerWidth)*dpr);cv.height=Math.round((cv.clientHeight||innerHeight)*dpr);
   cc.width=Math.round(cc.clientWidth*dpr)||600;cc.height=Math.round(cc.clientHeight*dpr)||300;}
 addEventListener('resize',resize);resize();
 
@@ -210,8 +212,8 @@ function frame(t){
     SEL.forEach(s=>{s.v=Math.hypot(s.vx,s.vy);s.r=Math.hypot(s.x,s.y);s.phi=Math.atan2(s.y,s.x);});
   }
   // Projektion
-  const W=cv.width,H=cv.height,dpr=W/innerWidth;
-  const base=Math.min(W,H)/2/29*D.scale,cxs=W/2-(innerWidth>900?100*dpr:0),cys=H/2;
+  const W=cv.width,H=cv.height,CW=cv.clientWidth||innerWidth,dpr=W/CW;
+  const base=Math.min(W,H)/2/29*D.scale,cxs=W/2-(CW>900?100*dpr:0),cys=H/2;
   const ca=Math.cos(D.az),sa=Math.sin(D.az),ce=Math.sin(D.el),se=Math.cos(D.el),Dc=160;
   const P=(x,y,z,o)=>{const x1=x*ca-y*sa,y1=x*sa+y*ca;o[0]=cxs+x1*base;o[1]=cys-(y1*ce+z*se)*base;return o;};
   ctx.globalCompositeOperation='source-over';ctx.fillStyle='#03050b';ctx.fillRect(0,0,W,H);

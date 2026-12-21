@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Raumzeit · Gravitationswellen</title>
 <link rel="stylesheet" href="raumzeit.css">
+<script src="raumzeit.js"></script>
 </head>
 <body>
 <div class="page">
@@ -34,7 +35,7 @@ window.setPaused=set;})();
       <button data-t="ligo">3 · Detektor</button>
     </nav>
   </header>
-  <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="stage"><div class="rot" id="rotS"><canvas id="cv"></canvas></div></div>
   <aside class="side" id="side">
     <section data-t="merge" class="on">
       <h2 id="mH">Zwei schwarze Löcher verschmelzen</h2>
@@ -110,8 +111,9 @@ window.setPaused=set;})();
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 let W=0,H=0,dpr=1;
-function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
-addEventListener('resize',resize);
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+addEventListener('resize',resize);addEventListener('rzlayout',resize);
+RZ.mount($('rotS'));RZ.sheet($('side'),'Erklärung & Steuerung');
 const nf=(v,d)=>v.toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
 function sig(v,n){if(v===0)return '0';const e=Math.floor(Math.log10(Math.abs(v))),d=Math.max(0,n-1-e);return nf(v,Math.min(d,9));}
 const TSUN=4.925491e-6; // G·M☉/c³ in s
@@ -169,12 +171,13 @@ function chirpPlot(x0,y0,w,h,curT){ // ganzes Signal über reale Zeit, Marker be
   if(curT!==null){ctx.strokeStyle='#e8eef8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X(curT),y0+4);ctx.lineTo(X(curT),y0+h-4);ctx.stroke();}
   ctx.fillStyle='#8a97ad';ctx.font='12px Figtree,system-ui,sans-serif';ctx.textAlign='left';ctx.fillText('Signal h(t), die letzten '+sig(T0,2)+' s vor der Verschmelzung',x0+10,y0+15);
 }
+function wrapTxt(t,x,y,mw,lh){const w=t.split(' ');let line='',yy=y;for(const x0 of w){const tl=line?line+' '+x0:x0;if(ctx.measureText(tl).width>mw&&line){ctx.fillText(line,x,yy);line=x0;yy+=lh;}else line=tl;}if(line)ctx.fillText(line,x,yy);}
 function drawBH(x,y,r){ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();ctx.strokeStyle='#ff9a3c';ctx.lineWidth=2.5;ctx.stroke();
   const g=ctx.createRadialGradient(x,y,r,x,y,r*2.2);g.addColorStop(0,'rgba(255,154,60,.35)');g.addColorStop(1,'rgba(255,154,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2.2,0,6.2832);ctx.fill();}
 function drawNS(x,y,r){const g=ctx.createRadialGradient(x,y,0,x,y,r*2);g.addColorStop(0,'#fff');g.addColorStop(0.4,'#b8c8ff');g.addColorStop(1,'rgba(120,140,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2,0,6.2832);ctx.fill();}
 function mergeDraw(dt){
   stepMerge(dt);
-  const cx=W/2,cy=(H-110)/2+10,S=Math.min(W,H-110),M=MOD,s=sigAt(mg.tau,mg.after);
+  const PH=RZ.phone?64:0,cx=W/2,cy=(H-110-PH)/2+10,S=Math.min(W,H-110-PH),M=MOD,s=sigAt(mg.tau,mg.after);
   const a0=S*0.2,fNow=mg.after>0?M.fPk:M.fOf(mg.tau),aV=Math.max(a0*Math.pow(fNow/M.fSt,-2/3),0),aPk=a0*Math.pow(M.fPk/M.fSt,-2/3);
   const orbPh=s.ph/2,cv2=S*0.55;
   // Gitter mit Welle (verzögert: t - r/c)
@@ -205,9 +208,9 @@ function mergeDraw(dt){
   const Rkm=Math.cbrt(1.32712e20*MOD.Mt/Math.pow(Math.PI*fNow,2))/1000; // Abstand der Mittelpunkte (Kepler)
   $('mSep').textContent=mg.after>0?'verschmolzen':nf(Rkm,0)+' km';$('mOrb').textContent=mg.after>0?'–':nf(fNow/2,1);$('mF').textContent=ftxt;
   $('mTau').textContent=mg.after>0?'0':(mg.tau-M.tauPk<1?nf((mg.tau-M.tauPk)*1000,0)+' ms':nf(mg.tau-M.tauPk,1)+' s');
-  if(mg.done){ctx.fillStyle='#ffc58f';ctx.font='600 17px Figtree,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(EV.fin,cx,28);}
-  else if(!mg.run){ctx.fillStyle='#b8c3d6';ctx.font='15px Figtree,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('Mit ▶ Abspielen startet der Tanz, '+nf(STR(),0)+'-mal langsamer als in Wirklichkeit.',cx,28);}
-  chirpPlot(12,H-100,W-24,88,mg.after>0?mg.after-M.tauPk:-mg.tau);
+  if(mg.done){ctx.fillStyle='#ffc58f';ctx.font='600 17px Figtree,system-ui,sans-serif';ctx.textAlign='center';wrapTxt(EV.fin,cx,28,W-24,21);}
+  else if(!mg.run){ctx.fillStyle='#b8c3d6';ctx.font='15px Figtree,system-ui,sans-serif';ctx.textAlign='center';wrapTxt('Mit ▶ Abspielen startet der Tanz, '+nf(STR(),0)+'-mal langsamer als in Wirklichkeit.',cx,28,W-24,19);}
+  chirpPlot(12,H-100-PH,W-24,88,mg.after>0?mg.after-M.tauPk:-mg.tau);
 }
 
 // ---------- Ton ----------
@@ -280,12 +283,12 @@ function ligoDraw(dt){
   if(lg.run&&!lg.done){advance(lg,dt);
     s=sigAt(lg.tau,lg.after);}
   const hh=s.A*Math.cos(s.ph);lg.hist.push(hh);if(lg.hist.length>W)lg.hist.shift();
-  const S=Math.min(W*0.8,(H-130)*0.95),bx=W*0.18,by=(H-120)*0.82,L=S*0.72,e=lg.A*0.12*hh;
+  const PH=RZ.phone?64:0,S=Math.min(W*0.8,(H-130-PH)*0.95),bx=W*0.18,by=(H-120-PH)*0.82,L=S*0.72,e=lg.A*0.12*hh;
   const Lx=L*(1+e),Ly=L*(1-e);
   // Röhren
   ctx.strokeStyle='rgba(200,210,230,.25)';ctx.lineWidth=18;ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+L*1.15,by);ctx.moveTo(bx,by);ctx.lineTo(bx,by-L*1.15);ctx.stroke();
   // Strahlen
-  const t=performance.now()/1000;ctx.lineWidth=2.5;ctx.strokeStyle='#ff4d4d';
+  lg.at=(lg.at||0)+dt;const t=lg.at;ctx.lineWidth=2.5;ctx.strokeStyle='#ff4d4d';
   ctx.beginPath();ctx.moveTo(bx-70,by);ctx.lineTo(bx+Lx,by);ctx.moveTo(bx,by);ctx.lineTo(bx,by-Ly);ctx.moveTo(bx,by);ctx.lineTo(bx,by+60);ctx.stroke();
   ctx.setLineDash([6,14]);ctx.lineDashOffset=-t*60;ctx.strokeStyle='rgba(255,200,200,.9)';ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+Lx,by);ctx.moveTo(bx,by);ctx.lineTo(bx,by-Ly);ctx.stroke();ctx.setLineDash([]);
   // Spiegel, Strahlteiler, Laser, Detektor
@@ -300,7 +303,7 @@ function ligoDraw(dt){
   ctx.textAlign='left';ctx.fillStyle='#ffc58f';ctx.font='600 15px Figtree,system-ui,sans-serif';
   ctx.fillText(lg.run?(e>0.002?'Arm 1 gedehnt, Arm 2 gestaucht':e<-0.002?'Arm 1 gestaucht, Arm 2 gedehnt':'…'):lg.done&&lg.hist.some(v=>v!==0)?'Signal vorbei':'Bereit',bx+L*0.35,by-L*0.75);
   // Messkurve über die echte Zeit, Marker läuft mit
-  chirpPlot(12,H-112,W-24,96,lg.run||!lg.done?(lg.after>0?lg.after-MOD.tauPk:-lg.tau):null);
+  chirpPlot(12,H-112-PH,W-24,96,lg.run||!lg.done?(lg.after>0?lg.after-MOD.tauPk:-lg.tau):null);
 }
 
 // ---------- Tabs, Bedienung ----------
