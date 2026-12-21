@@ -104,3 +104,7 @@ button:disabled{opacity:.4;cursor:default}
 .pausebtn.paused{background:rgba(255,154,60,.25);border-color:var(--hot)}
 .pausedtag{position:fixed;left:50%;top:72px;transform:translateX(-50%);background:rgba(255,154,60,.2);border:1px solid var(--hot);color:#ffd3a8;padding:4px 14px;border-radius:999px;font-weight:600;font-size:15px;z-index:5;display:none;pointer-events:none}
 #mode button,#elem button,#fall button{line-height:1.15;padding:2px 4px}
+.ticks{position:relative;height:30px;font-size:11.5px;color:var(--dim);line-height:1.2;margin:-4px 9px 0}
+.ticks span{position:absolute;top:0;width:17%;text-align:center;transform:translateX(-50%)}
+.ticks span:nth-child(1){left:0;transform:translateX(-9px);text-align:left}.ticks span:nth-child(2){left:25%}.ticks span:nth-child(3){left:50%}.ticks span:nth-child(4){left:75%}
+.ticks span:nth-child(5){left:100%;transform:translateX(calc(-100% + 9px));text-align:right}
